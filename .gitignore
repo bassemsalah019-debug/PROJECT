@@ -64,6 +64,11 @@ storage/
 uploads/
 *.tmp
 
+# --- SeismicFaultNet runtime ---------------------------------------------------
+seismicfaultnet/cache/
+seismicfaultnet/.venv/
+_archive/**/node_modules/
+
 # --- IDE / OS ------------------------------------------------------------------
 .DS_Store
 Thumbs.db

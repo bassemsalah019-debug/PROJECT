@@ -1,0 +1,77 @@
+# ==============================================================================
+# SeismicFaultNet — central configuration (validated by core/config.py, pydantic)
+# All tunables live here. No hardcoded paths/magic numbers in code.
+# Paths are resolved relative to the REPO ROOT (the parent of seismicfaultnet/).
+# ==============================================================================
+
+project:
+  name: "SeismicFaultNet"
+  tagline: "3D seismic fault detection — a subsurface command center"
+  team: "Hazem & team"
+  supervisor: "—"
+
+paths:
+  # PyTorch model (promoted, benchmark-meeting checkpoint) + its architecture config
+  checkpoint: "outputs/checkpoints/best_model.pth"
+  model_config: "configs/default.yaml"
+  # Snapshot-ensemble members (Keras FaultSeg; used only if TF is available)
+  ensemble_hdf5: ["model/fseg-60.hdf5", "model/fseg-65.hdf5", "model/fseg-70.hdf5"]
+  # Real + synthetic data
+  f3_segy: "data/f3/f3.segy"
+  synthetic_seis: "data/synthetic/seis"
+  synthetic_fault: "data/synthetic/fault"
+  cache_dir: "seismicfaultnet/cache"
+  log_file: "seismicfaultnet/cache/app.log"
+
+model:
+  in_channels: 1
+  out_channels: 1
+  encoder_channels: [16, 32, 64, 128]
+  bottleneck_channels: 256
+  patch_size: 128
+
+inference:
+  patch_size: 128
+  overlap: 32            # 25% of 128; sliding-window stride = patch - overlap
+  batch_size: 4
+  blend: "gaussian"      # gaussian | average
+  use_amp: true          # float16 autocast on CUDA
+  # OOM fallback ladder = BATCH SIZES tried in order, then CPU. (The FaultSeg3D
+  # U-Net requires a fixed 128^3 input, so the patch size cannot be shrunk;
+  # reducing the batch is the correct VRAM mitigation for this architecture.)
+  oom_ladder: [4, 2, 1]
+
+uncertainty:
+  method: "tta"          # tta | ensemble | tta+ensemble
+  tta_passes: 8          # sequential augmented passes (VRAM-safe, never batched)
+  tta_ops: ["flip_il", "flip_xl", "flip_t", "rot90_ilxl", "noise"]
+  noise_sigma: 0.02
+
+xai:
+  gradcam_layer: "decoder1"   # last decoder conv block (nearest to output)
+  occlusion_patch: 16
+  occlusion_stride: 8
+  saliency_enabled: true
+  occlusion_enabled: false     # heavier; off by default
+
+postprocess:
+  threshold: 0.5               # synthetic operating point; 0.25 recommended for real data
+  min_component_voxels: 50
+  morphology_iterations: 1
+  marching_cubes_level: 0.5
+  mesh_decimate: 0.5           # target fraction of faces to keep
+
+viewer:
+  downsample_3d: 3             # decimation factor for fast 3D cube preview
+  seismic_cmap: "gray"
+  diverging_cmap: "RdBu_r"
+
+report:
+  provider: "offline"          # anthropic | ollama | offline
+  anthropic_model: "claude-sonnet-4-6"
+  ollama_model: "qwen2.5:7b-instruct"
+  languages: ["en", "ar"]
+
+runtime:
+  device: "auto"               # auto | cuda | cpu
+  seed: 42

@@ -1,0 +1,30 @@
+# SeismicFaultNet — app dependencies (Python 3.10/3.11).
+#
+# GPU (recommended for the live defense on the RTX 2000 Ada, 16 GB):
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+# CPU-only (works, slower — fine for a small ROI / cached demo):
+#   pip install torch
+#
+torch>=2.2                 # installed separately (see above) for the right CUDA build
+numpy>=1.26
+scipy>=1.11                # morphology
+scikit-image>=0.22         # marching_cubes
+segyio>=1.9                # SEG-Y (F3) loading
+omegaconf>=2.3             # reads the model's configs/default.yaml
+pyyaml>=6.0
+pydantic>=2.6              # config validation
+
+# UI + viz
+streamlit>=1.36
+plotly>=5.22
+matplotlib>=3.8            # PDF figures only
+
+# Bilingual report + PDF
+jinja2>=3.1
+reportlab>=4.1
+arabic-reshaper>=3.0
+python-bidi>=0.4
+
+# Optional providers (only needed if you pick them in config)
+# anthropic>=0.39          # Provider A (Claude API)
+# ollama                   # Provider B (local, via HTTP)
