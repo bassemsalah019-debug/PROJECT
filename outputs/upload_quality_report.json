@@ -1,0 +1,79 @@
+{
+  "upload_dist": {
+    "min": -24568.0,
+    "max": 26405.0,
+    "mean": 1.5366400480270386,
+    "std": 2254.54736328125,
+    "skew": -0.37225237488746643,
+    "kurtosis": 6.771736145019531,
+    "zero_frac": 0.05844767335846191,
+    "p01": -6083.0,
+    "p50": 0.0,
+    "p99": 6121.59375
+  },
+  "synthetic_dist": {
+    "min": -5.404209136962891,
+    "max": 5.483511924743652,
+    "mean": -0.0008720774203538895,
+    "std": 1.0198192596435547,
+    "skew": -0.24093854427337646,
+    "kurtosis": 1.1083760261535645,
+    "zero_frac": 0.0,
+    "p01": -2.8396198749542236,
+    "p50": -0.0039719343185424805,
+    "p99": 2.3567826747894287
+  },
+  "inference": {
+    "input_shape": [
+      651,
+      951,
+      463
+    ],
+    "output_shape": [
+      651,
+      951,
+      463
+    ],
+    "case": "larger than model (sliding window)",
+    "note": "native size \u2014 tiled by the sliding window",
+    "n_patches": 350,
+    "patch_size": 128,
+    "overlap": 32,
+    "blend": "gaussian",
+    "amp": true,
+    "runtime_s": 23.72,
+    "peak_gpu_mb": 4332.7,
+    "device": "cuda"
+  },
+  "quality": {
+    "file": "Fault_enhancement_filter.sgy",
+    "input_shape": [
+      651,
+      951,
+      463
+    ],
+    "output_shape": [
+      651,
+      951,
+      463
+    ],
+    "n_patches": 350,
+    "runtime_s": 23.72,
+    "peak_gpu_mb": 4332.7,
+    "interior_voxels": 234564918,
+    "voxels_above_0p5": 595871,
+    "fault_fraction_pct": 0.254,
+    "mean_interior_prob": 0.0116,
+    "p99_interior": 0.2505,
+    "p999_interior": 0.6471,
+    "max_prob": 1.0,
+    "n_components": 4091,
+    "largest_component": 8838,
+    "top3_inline_spans": [
+      34,
+      50,
+      34
+    ],
+    "coherent_fraction": 0.952
+  }
+}

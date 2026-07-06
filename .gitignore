@@ -1,0 +1,74 @@
+# ==============================================================================
+# FaultLens — repository ignore rules
+# Keeps source, configs, docs, and small figures; excludes heavy binaries,
+# dependencies, caches, secrets, and runtime artifacts.
+# ==============================================================================
+
+# --- Node / web ---------------------------------------------------------------
+node_modules/
+**/node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Python -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+ENV/
+
+# --- Environment / secrets ----------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+
+# --- Large data (download separately — see README) ----------------------------
+data/
+*.segy
+*.sgy
+*.dat
+*.npy
+*.hdf5
+*.segy.*
+
+# --- Model checkpoints (large; tracked out-of-band or via LFS) -----------------
+*.pth
+model/
+
+# --- ML / training outputs ----------------------------------------------------
+logs/
+outputs/*.npy
+outputs/checkpoints/
+outputs/checkpoints_long/
+# Keep small reference figures / CSV / JSON reports under outputs/ for the docs.
+
+# --- FaultLens runtime artifacts (uploads, job results, generated reports) -----
+apps/api/storage/
+apps/api/.faultlens_storage/
+storage/
+uploads/
+*.tmp
+
+# --- IDE / OS ------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# --- Docker -------------------------------------------------------------------
+*.pid

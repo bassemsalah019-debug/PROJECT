@@ -1,0 +1,74 @@
+{
+  "global": {
+    "label": "Global norm (legacy)",
+    "path": "outputs/f3_prediction_globalnorm.npy",
+    "interior_voxels": 233977036,
+    "n_above_thresh": 20654,
+    "fault_frac_pct": 0.008827362015133827,
+    "mean_prob": 0.028892459347844124,
+    "p99": 0.07287707924842834,
+    "p999": 0.1659747213125229,
+    "pmax": 0.9997386932373047,
+    "n_components": 1466,
+    "largest_cc": 4541,
+    "top3_component_sizes": [
+      4541,
+      4068,
+      2892
+    ],
+    "top3_inline_spans": [
+      27,
+      39,
+      23
+    ],
+    "mean_cc_size": 14.088676671214188
+  },
+  "perpatch": {
+    "label": "Per-patch norm",
+    "path": "outputs/f3_prediction.npy",
+    "interior_voxels": 233977036,
+    "n_above_thresh": 37449,
+    "fault_frac_pct": 0.01600541687347471,
+    "mean_prob": 0.030361531302332878,
+    "p99": 0.09522508084774017,
+    "p999": 0.236050546169281,
+    "pmax": 0.99983811378479,
+    "n_components": 5304,
+    "largest_cc": 6225,
+    "top3_component_sizes": [
+      6225,
+      4769,
+      3730
+    ],
+    "top3_inline_spans": [
+      27,
+      48,
+      44
+    ],
+    "mean_cc_size": 7.0605203619909505
+  },
+  "adabn": {
+    "label": "AdaBN + per-patch norm",
+    "path": "outputs/f3_prediction_adabn.npy",
+    "interior_voxels": 233977036,
+    "n_above_thresh": 24827724,
+    "fault_frac_pct": 10.611179808261184,
+    "mean_prob": 0.15096811950206757,
+    "p99": 0.9959944486618042,
+    "p999": 0.9999157190322876,
+    "pmax": 1.0,
+    "n_components": 25675,
+    "largest_cc": 23622264,
+    "top3_component_sizes": [
+      23622264,
+      19495,
+      16011
+    ],
+    "top3_inline_spans": [
+      651,
+      72,
+      127
+    ],
+    "mean_cc_size": 966.9999610516066
+  }
+}

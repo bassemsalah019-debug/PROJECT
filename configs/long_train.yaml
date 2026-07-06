@@ -1,0 +1,79 @@
+# ==============================================================================
+# Long-training run (250-300 epochs) to a SEPARATE checkpoint + log directory.
+# Identical to default.yaml except: more epochs, larger early-stopping patience,
+# and isolated output paths so the validated 100-epoch best_model.pth and its
+# TensorBoard logs are NOT touched. Promote the result only if it beats val_F1.
+# ==============================================================================
+
+# --- Data ---
+data:
+  synthetic_dir: "data/synthetic"
+  f3_dir: "data/f3"
+  patch_size: 128
+  num_workers: 0           # 0 on Windows (shared-memory error 1455)
+  train_split: 160
+  val_split: 20
+  test_split: 20
+
+# --- Model ---
+model:
+  in_channels: 1
+  out_channels: 1
+  encoder_channels: [16, 32, 64, 128]
+  bottleneck_channels: 256
+
+# --- Training ---
+training:
+  batch_size: 4
+  epochs: 300              # was 100; best epoch was 99/100 (still improving)
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  pos_weight: 10.0
+  dice_weight: 0.5
+  bce_weight: 0.5
+  early_stopping_patience: 25   # was 20; give the longer run room to plateau
+  lr_scheduler:
+    mode: "max"
+    patience: 10
+    factor: 0.5
+  checkpoint_metric: "val_F1"
+
+# --- Augmentation ---
+augmentation:
+  random_flip:
+    enabled: true
+    probability: 0.5
+  random_rotate90:
+    enabled: true
+    probability: 0.5
+  gaussian_noise:
+    enabled: true
+    mean: 0.0
+    std: 0.01
+    probability: 0.3
+
+# --- Inference ---
+inference:
+  threshold: 0.5
+  patch_size: 128
+  overlap: 32
+  patch_norm: true
+
+# --- Evaluation ---
+evaluation:
+  metrics:
+    - "F1"
+    - "IoU"
+    - "Dice"
+    - "Precision"
+    - "Recall"
+
+# --- Logging ---
+logging:
+  tensorboard_dir: "logs/tensorboard_long"   # isolated from the original run
+  console_print: true
+
+# --- Output ---
+output:
+  checkpoint_dir: "outputs/checkpoints_long" # isolated; best_model.pth preserved
+  figure_dir: "outputs/figures"

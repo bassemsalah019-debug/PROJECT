@@ -1,0 +1,2 @@
+python -m src.train --config configs/default.yaml
+# (environment: py -3.10, torch 2.6.0+cu124, NVIDIA RTX 2000 Ada 16 GB)

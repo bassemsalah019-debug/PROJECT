@@ -1,0 +1,60 @@
+{
+  "penobscot": {
+    "shape": [
+      601,
+      481,
+      1501
+    ],
+    "kurtosis": 35.85,
+    "runtime_s": 33.17,
+    "n_patches": 480,
+    "thr_0.25": {
+      "threshold": 0.25,
+      "voxels": 865643,
+      "fault_frac_pct": 0.216,
+      "mean_prob": 0.003,
+      "p999": 0.4,
+      "n_components": 1682,
+      "largest": 23037,
+      "coherent_fraction": 0.987
+    },
+    "thr_0.5": {
+      "threshold": 0.5,
+      "voxels": 242449,
+      "fault_frac_pct": 0.061,
+      "mean_prob": 0.003,
+      "p999": 0.4,
+      "n_components": 631,
+      "largest": 9553,
+      "coherent_fraction": 0.982
+    }
+  },
+  "f3": {
+    "shape": [
+      651,
+      951,
+      462
+    ],
+    "kurtosis": 5.62,
+    "thr_0.25": {
+      "threshold": 0.25,
+      "voxels": 861470,
+      "fault_frac_pct": 0.368,
+      "mean_prob": 0.0051,
+      "p999": 0.4641,
+      "n_components": 16278,
+      "largest": 41690,
+      "coherent_fraction": 0.937
+    },
+    "thr_0.5": {
+      "threshold": 0.5,
+      "voxels": 187251,
+      "fault_frac_pct": 0.08,
+      "mean_prob": 0.0051,
+      "p999": 0.4641,
+      "n_components": 6458,
+      "largest": 8305,
+      "coherent_fraction": 0.874
+    }
+  }
+}

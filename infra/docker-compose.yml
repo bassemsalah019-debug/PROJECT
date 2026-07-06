@@ -1,0 +1,87 @@
+# ==============================================================================
+# FaultLens — local development stack.
+#
+# Containerised: Postgres, Redis, API, Web.
+# NOT containerised: the GPU inference worker. It runs NATIVELY on the host
+# (see infra/README.md) in the repo's proven PyTorch/CUDA env, talking to the
+# Redis published below and sharing the bind-mounted repo for job storage.
+# ==============================================================================
+
+name: faultlens
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: faultlens
+      POSTGRES_PASSWORD: faultlens
+      POSTGRES_DB: faultlens
+    ports:
+      # Host port 5544 (not 5432) to avoid clashing with a native PostgreSQL
+      # install that may already own 5432. Containers still talk via postgres:5432.
+      - "5544:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faultlens"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"          # published so the NATIVE worker can connect
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/api.Dockerfile
+    working_dir: /workspace/apps/api
+    command: >
+      uvicorn faultlens_api.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      PYTHONPATH: /workspace/apps/api
+      FAULTLENS_ENVIRONMENT: development
+      FAULTLENS_REDIS_URL: redis://redis:6379/0
+      FAULTLENS_DATABASE_URL: postgresql+asyncpg://faultlens:faultlens@postgres:5432/faultlens
+      FAULTLENS_STORAGE_DIR: /workspace/apps/api/storage
+      FAULTLENS_MODEL_CHECKPOINT: /workspace/outputs/checkpoints/best_model.pth
+      FAULTLENS_MODEL_CONFIG_PATH: /workspace/configs/default.yaml
+      FAULTLENS_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind-mount the whole repo so the API shares storage + checkpoint + config
+      # with the native worker, and source edits hot-reload.
+      - ..:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+    command: npm run dev
+    environment:
+      FAULTLENS_API_URL: http://api:8000
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  redisdata:

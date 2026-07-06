@@ -1,0 +1,15 @@
+# Verified working environment: Python 3.10, Windows, NVIDIA RTX (CUDA 12.4 build)
+# For the CUDA build of torch, install with:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+numpy==2.2.6
+segyio==1.9.14
+matplotlib==3.10.9
+pyvista==0.48.4
+tensorboard==2.20.0
+pyyaml==6.0.3
+omegaconf==2.3.0
+scikit-learn==1.7.2
+pandas==2.3.3
+tqdm==4.67.3
+ipykernel

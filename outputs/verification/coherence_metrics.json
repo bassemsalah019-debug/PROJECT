@@ -1,0 +1,52 @@
+[
+  {
+    "survey": "F3",
+    "threshold": 0.25,
+    "connectivity": "26-neighbour (3x3x3)",
+    "analysis_region": "survey footprint eroded >24 px + time trim 32 (excludes padding/edge artifacts)",
+    "analyzed_region_voxels": 233977036,
+    "total_fault_voxels": 861470,
+    "fault_fraction_pct": 0.3682,
+    "n_components": 16278,
+    "largest_component": 41690,
+    "top10_components": [
+      41690,
+      31502,
+      29598,
+      27963,
+      22875,
+      21396,
+      20640,
+      20362,
+      19673,
+      19430
+    ],
+    "coherent_fraction": 0.9365,
+    "coherent_definition": "fraction of fault voxels in components >= 50 voxels"
+  },
+  {
+    "survey": "Penobscot",
+    "threshold": 0.25,
+    "connectivity": "26-neighbour (3x3x3)",
+    "analysis_region": "survey footprint eroded >24 px + time trim 32 (excludes padding/edge artifacts)",
+    "analyzed_region_voxels": 400057926,
+    "total_fault_voxels": 865643,
+    "fault_fraction_pct": 0.2164,
+    "n_components": 1682,
+    "largest_component": 23037,
+    "top10_components": [
+      23037,
+      21420,
+      19945,
+      16610,
+      15788,
+      15349,
+      14286,
+      12883,
+      12729,
+      12436
+    ],
+    "coherent_fraction": 0.9872,
+    "coherent_definition": "fraction of fault voxels in components >= 50 voxels"
+  }
+]

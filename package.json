@@ -1,0 +1,16 @@
+{
+  "name": "seismic_fault_detection",
+  "version": "1.0.0",
+  "description": "Graduation project implementing a 3D U-Net for automated seismic fault detection. Trains on synthetic data and transfers to real Netherlands F3 field data.",
+  "main": "generate_pptx.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

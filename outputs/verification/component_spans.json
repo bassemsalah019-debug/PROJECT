@@ -1,0 +1,50 @@
+{
+  "F3": {
+    "largest_component_size": 41690,
+    "inline_range": [
+      520,
+      609
+    ],
+    "inline_span": 90,
+    "crossline_range": [
+      806,
+      863
+    ],
+    "crossline_span": 58,
+    "depth_range": [
+      327,
+      423
+    ],
+    "depth_span": 97,
+    "survey_inline": 651,
+    "survey_crossline": 951,
+    "survey_time": 462,
+    "inline_coverage_pct": 13.8,
+    "crossline_coverage_pct": 6.1,
+    "depth_coverage_pct": 21.0
+  },
+  "Penobscot": {
+    "largest_component_size": 23037,
+    "inline_range": [
+      513,
+      562
+    ],
+    "inline_span": 50,
+    "crossline_range": [
+      341,
+      442
+    ],
+    "crossline_span": 102,
+    "depth_range": [
+      39,
+      90
+    ],
+    "depth_span": 52,
+    "survey_inline": 601,
+    "survey_crossline": 481,
+    "survey_time": 1501,
+    "inline_coverage_pct": 8.3,
+    "crossline_coverage_pct": 21.2,
+    "depth_coverage_pct": 3.5
+  }
+}

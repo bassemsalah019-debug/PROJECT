@@ -1,0 +1,80 @@
+# ==============================================================================
+# Seismic Fault Detection — Default Configuration
+# All hyperparameters live here. No hardcoded values in source code.
+# ==============================================================================
+
+# --- Data ---
+data:
+  synthetic_dir: "data/synthetic"
+  f3_dir: "data/f3"
+  patch_size: 128
+  # 0 on Windows: worker processes exhaust the shared-memory page file
+  # (error 1455) with 128^3 volumes; raise to 4 on Linux
+  num_workers: 0
+  train_split: 160
+  val_split: 20
+  test_split: 20
+
+# --- Model ---
+model:
+  in_channels: 1
+  out_channels: 1
+  encoder_channels: [16, 32, 64, 128]
+  bottleneck_channels: 256
+
+# --- Training ---
+training:
+  batch_size: 4
+  epochs: 100
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  pos_weight: 10.0
+  dice_weight: 0.5
+  bce_weight: 0.5
+  early_stopping_patience: 20
+  lr_scheduler:
+    mode: "max"
+    patience: 10
+    factor: 0.5
+  checkpoint_metric: "val_F1"
+
+# --- Augmentation ---
+augmentation:
+  random_flip:
+    enabled: true
+    probability: 0.5
+  random_rotate90:
+    enabled: true
+    probability: 0.5
+  gaussian_noise:
+    enabled: true
+    mean: 0.0
+    std: 0.01
+    probability: 0.3
+
+# --- Inference ---
+inference:
+  threshold: 0.5
+  patch_size: 128   # must match the model's expected input size
+  overlap: 32       # sliding-window overlap; stride = patch_size - overlap
+  patch_norm: true  # z-score each patch like the training cubes were
+                    # (false = legacy global volume normalization)
+
+# --- Evaluation ---
+evaluation:
+  metrics:
+    - "F1"
+    - "IoU"
+    - "Dice"
+    - "Precision"
+    - "Recall"
+
+# --- Logging ---
+logging:
+  tensorboard_dir: "logs/tensorboard"
+  console_print: true
+
+# --- Output ---
+output:
+  checkpoint_dir: "outputs/checkpoints"
+  figure_dir: "outputs/figures"

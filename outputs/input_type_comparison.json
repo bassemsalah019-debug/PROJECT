@@ -1,0 +1,56 @@
+[
+  {
+    "label": "F3 raw amplitude",
+    "shape": [
+      651,
+      951,
+      462
+    ],
+    "kurtosis": 5.62,
+    "runtime_s": 23.87,
+    "n_patches": 350,
+    "voxels": 187251,
+    "fault_frac_pct": 0.08,
+    "mean_prob": 0.0051,
+    "p999": 0.4641,
+    "n_components": 6458,
+    "largest": 8305,
+    "coherent_fraction": 0.874
+  },
+  {
+    "label": "F3 fault-enhanced (upload)",
+    "shape": [
+      651,
+      951,
+      463
+    ],
+    "kurtosis": 7.06,
+    "runtime_s": "(reused)",
+    "n_patches": "(reused)",
+    "voxels": 595871,
+    "fault_frac_pct": 0.254,
+    "mean_prob": 0.0116,
+    "p999": 0.6471,
+    "n_components": 4091,
+    "largest": 8838,
+    "coherent_fraction": 0.952
+  },
+  {
+    "label": "Seismic.sgy (other survey, raw)",
+    "shape": [
+      451,
+      469,
+      951
+    ],
+    "kurtosis": 4.61,
+    "runtime_s": 16.15,
+    "n_patches": 250,
+    "voxels": 212453,
+    "fault_frac_pct": 0.113,
+    "mean_prob": 0.0057,
+    "p999": 0.5204,
+    "n_components": 470,
+    "largest": 15042,
+    "coherent_fraction": 0.985
+  }
+]

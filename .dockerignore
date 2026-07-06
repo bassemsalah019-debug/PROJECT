@@ -1,0 +1,22 @@
+# Keep the Docker build context small and correct. Large data + model files and
+# host-built dependencies are provided at runtime via the bind mount, never baked
+# into images.
+.git
+**/node_modules
+**/.next
+**/__pycache__
+*.pyc
+.venv
+venv
+env
+data
+outputs
+logs
+model
+apps/api/storage
+storage
+**/*.pth
+**/*.segy
+**/*.sgy
+**/*.npy
+**/*.hdf5

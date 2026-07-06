@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   FaultLens Design System — dark-first, futuristic-industrial.
+   Tokens are exposed as Tailwind v4 theme variables, so utilities like
+   `bg-surface`, `text-muted`, `text-fault-500`, `font-display` are generated.
+   ========================================================================== */
+
+@theme {
+  /* --- Surfaces (dark base) --- */
+  --color-base: #0b0f14; /* app background */
+  --color-surface: #11161d; /* cards, panels */
+  --color-elevated: #161b22; /* popovers, modals, raised tiles */
+  --color-overlay: #0b0f14e6; /* scrims */
+  --color-border: #1f2630; /* hairlines */
+  --color-border-strong: #2b3441;
+
+  /* --- Foreground --- */
+  --color-foreground: #e6edf3; /* primary text */
+  --color-muted: #9aa4b2; /* secondary text */
+  --color-faint: #5b6675; /* tertiary / disabled */
+
+  /* --- Primary: electric indigo --- */
+  --color-primary-50: #eef2ff;
+  --color-primary-300: #a5b8ff;
+  --color-primary-400: #7ea0ff;
+  --color-primary-500: #5b8cff; /* brand primary */
+  --color-primary-600: #3f6fe6;
+  --color-primary-700: #2f55b8;
+
+  /* --- Accent: seismic cyan --- */
+  --color-accent-400: #5ee0f0;
+  --color-accent-500: #22d3ee;
+  --color-accent-600: #0bb5d4;
+
+  /* --- Signature: fault red (the overlay colour carried from the demo) --- */
+  --color-fault-400: #ff6b85;
+  --color-fault-500: #ff4d6d;
+  --color-fault-600: #e63158;
+
+  /* --- Semantic --- */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  /* --- Probability ramp (deep blue -> cyan -> amber -> fault red) --- */
+  --color-ramp-0: #1e3a8a;
+  --color-ramp-1: #22d3ee;
+  --color-ramp-2: #fbbf24;
+  --color-ramp-3: #ff4d6d;
+
+  /* --- Typography (chains the next/font loaded variables, then fallbacks) --- */
+  --font-display: var(--font-display-loaded), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-loaded), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded), "JetBrains Mono", ui-monospace, monospace;
+
+  /* --- Radii --- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* --- Shadows (soft, for elevation in a dark UI) --- */
+  --shadow-glow: 0 0 0 1px #5b8cff33, 0 8px 30px -12px #5b8cff40;
+  --shadow-panel: 0 1px 0 0 #ffffff08 inset, 0 10px 30px -15px #00000080;
+}
+
+/* Light-mode token overrides (dark remains the default experience). */
+.light {
+  --color-base: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-foreground: #0b0f14;
+  --color-muted: #475569;
+  --color-faint: #94a3b8;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-base);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  /* Subtle dotted technical grid in the app background. */
+  .bg-grid {
+    background-image: radial-gradient(circle at 1px 1px, #ffffff0a 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+
+  ::selection {
+    background: var(--color-primary-500);
+    color: white;
+  }
+
+  /* Respect users who prefer reduced motion (animations are opt-in luxuries). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}

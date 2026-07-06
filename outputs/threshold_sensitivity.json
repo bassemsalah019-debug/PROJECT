@@ -1,0 +1,75 @@
+{
+  "inference": {
+    "input_shape": [
+      651,
+      951,
+      463
+    ],
+    "output_shape": [
+      651,
+      951,
+      463
+    ],
+    "case": "larger than model (sliding window)",
+    "note": "native size \u2014 tiled by the sliding window",
+    "n_patches": 350,
+    "patch_size": 128,
+    "overlap": 32,
+    "blend": "gaussian",
+    "amp": true,
+    "runtime_s": 24.33,
+    "peak_gpu_mb": 4332.7,
+    "device": "cuda"
+  },
+  "interior_voxels": 234564918,
+  "thresholds": [
+    {
+      "threshold": 0.15,
+      "voxels": 4360083,
+      "fault_frac_pct": 1.859,
+      "n_components": 12510,
+      "largest": 80672,
+      "coherent_fraction": 0.98
+    },
+    {
+      "threshold": 0.2,
+      "voxels": 3150733,
+      "fault_frac_pct": 1.343,
+      "n_components": 10501,
+      "largest": 60885,
+      "coherent_fraction": 0.976
+    },
+    {
+      "threshold": 0.25,
+      "voxels": 2351712,
+      "fault_frac_pct": 1.003,
+      "n_components": 8844,
+      "largest": 46665,
+      "coherent_fraction": 0.974
+    },
+    {
+      "threshold": 0.3,
+      "voxels": 1782892,
+      "fault_frac_pct": 0.76,
+      "n_components": 7607,
+      "largest": 35946,
+      "coherent_fraction": 0.97
+    },
+    {
+      "threshold": 0.4,
+      "voxels": 1037894,
+      "fault_frac_pct": 0.442,
+      "n_components": 5679,
+      "largest": 20525,
+      "coherent_fraction": 0.963
+    },
+    {
+      "threshold": 0.5,
+      "voxels": 595871,
+      "fault_frac_pct": 0.254,
+      "n_components": 4091,
+      "largest": 8838,
+      "coherent_fraction": 0.952
+    }
+  ]
+}

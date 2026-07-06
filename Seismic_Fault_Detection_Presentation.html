@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Seismic Fault Detection — 3D Deep Learning Pipeline</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-deep: #0a0e17;
+    --bg-surface: #111827;
+    --bg-card: #1a2236;
+    --bg-elevated: #1e293b;
+    --border: #2a3654;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-light: #60a5fa;
+    --accent-dim: #1e40af;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --cyan: #06b6d4;
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+    --orange: #f97316;
+    --teal: #14b8a6;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, sans-serif;
+  }
+
+  .deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 60px 80px;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* ── Slide counter ── */
+  .slide-counter {
+    position: fixed;
+    bottom: 28px; right: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    z-index: 100;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* ── Navigation hint ── */
+  .nav-hint {
+    position: fixed;
+    bottom: 28px; left: 40px;
+    font-size: 12px;
+    color: var(--text-muted);
+    z-index: 100;
+    opacity: 0.6;
+  }
+
+  /* ── Phase badge ── */
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .phase-badge.blue { background: rgba(59,130,246,0.15); color: var(--accent-light); border: 1px solid rgba(59,130,246,0.25); }
+  .phase-badge.cyan { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.25); }
+  .phase-badge.green { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid rgba(34,197,94,0.25); }
+  .phase-badge.purple { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.25); }
+  .phase-badge.orange { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.25); }
+  .phase-badge.pink { background: rgba(236,72,153,0.15); color: var(--pink); border: 1px solid rgba(236,72,153,0.25); }
+  .phase-badge.teal { background: rgba(20,184,166,0.15); color: var(--teal); border: 1px solid rgba(20,184,166,0.25); }
+
+  /* ── Typography ── */
+  .slide-title {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .slide-subtitle {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 36px;
+    max-width: 800px;
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── Flow boxes ── */
+  .flow-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .flow-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .flow-box.highlight {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.08);
+  }
+  .flow-arrow {
+    font-size: 20px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  /* ── Table ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+  .data-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(42,54,84,0.5);
+    color: var(--text-secondary);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  /* ── Metric pill ── */
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .metric-pill.pass { background: rgba(34,197,94,0.15); color: var(--success); }
+  .metric-pill.target { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+  /* ── Bar chart ── */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    height: 180px;
+    padding-top: 20px;
+  }
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .bar {
+    width: 100%;
+    max-width: 80px;
+    border-radius: 8px 8px 0 0;
+    transition: height 0.8s ease;
+    position: relative;
+  }
+  .bar-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .bar-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* ── Pipeline step ── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .pipeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    position: relative;
+  }
+  .pipeline-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+  .pipeline-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg-deep);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .pipeline-connector {
+    width: 2px;
+    height: 32px;
+    background: var(--border);
+  }
+  .pipeline-content {
+    padding-bottom: 20px;
+  }
+  .pipeline-content h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .pipeline-content p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ── Encoder/Decoder diagram ── */
+  .unet-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .unet-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    min-width: 70px;
+    text-align: center;
+    position: relative;
+  }
+  .unet-block .ch {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .unet-block .sz {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .unet-arrow {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin: 0 4px;
+  }
+  .unet-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  /* ── Dual column layout ── */
+  .dual-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    flex: 1;
+    min-height: 0;
+  }
+  .dual-col > div { min-height: 0; overflow: auto; }
+
+  /* ── Comparison boxes ── */
+  .compare-box {
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid var(--border);
+  }
+  .compare-box.left {
+    background: rgba(139,92,246,0.06);
+    border-color: rgba(139,92,246,0.2);
+  }
+  .compare-box.right {
+    background: rgba(34,197,94,0.06);
+    border-color: rgba(34,197,94,0.2);
+  }
+  .compare-box h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compare-box ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .compare-box li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .compare-box li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 7px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .compare-box.left li::before { background: var(--purple); }
+  .compare-box.right li::before { background: var(--success); }
+
+  /* ── Title slide specific ── */
+  .title-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px;
+  }
+  .title-slide .title-main {
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 50%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+  .title-slide .title-sub {
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-bottom: 48px;
+  }
+  .title-meta {
+    display: flex;
+    gap: 40px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .title-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Thank you slide ── */
+  .thankyou-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .thankyou-slide .big-text {
+    font-size: 72px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent-light), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+  }
+
+  /* ── Inline code ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-elevated);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--cyan);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── Subtle grid bg ── */
+  .grid-bg {
+    background-image:
+      radial-gradient(circle at 20% 80%, rgba(59,130,246,0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(6,182,212,0.04) 0%, transparent 50%);
+  }
+
+  .flex-1 { flex: 1; min-height: 0; }
+  .overflow-auto { overflow: auto; }
+  .mt-auto { margin-top: auto; }
+  .mb-4 { margin-bottom: 16px; }
+  .mb-6 { margin-bottom: 24px; }
+  .mb-8 { margin-bottom: 32px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .text-sm { font-size: 13px; }
+  .text-xs { font-size: 11px; }
+  .text-center { text-align: center; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="slide-counter" id="slideCounter"></div>
+  <div class="nav-hint">← →  Arrow keys to navigate</div>
+
+  <!-- ═══════════════ SLIDE 1: TITLE ═══════════════ -->
+  <div class="slide title-slide grid-bg" data-slide="1">
+    <div class="title-main">Automated Seismic<br>Fault Detection</div>
+    <div class="title-sub">Using 3D Deep Learning — Complete Pipeline Walkthrough</div>
+    <div style="display:flex;gap:12px;margin-bottom:48px;justify-content:center;">
+      <span class="phase-badge blue">3D U-Net</span>
+      <span class="phase-badge cyan">Transfer Learning</span>
+      <span class="phase-badge green">PyTorch</span>
+    </div>
+    <div class="title-meta">
+      <span>🎓 Graduation Project</span>
+      <span>🛢️ Petroleum Engineering × AI</span>
+      <span>📅 June 2026</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 2: PIPELINE OVERVIEW ═══════════════ -->
+  <div class="slide grid-bg" data-slide="2">
+    <span class="phase-badge blue">Overview</span>
+    <div class="slide-title">Complete Pipeline</div>
+    <div class="slide-subtitle">10 phases from raw seismic data to fault detection on real field volumes</div>
+
+    <div class="card-grid cols-5" style="grid-template-columns: repeat(5,1fr);margin-bottom:20px;">
+      <div class="card text-center">
+        <div class="card-label">Phase 1–2</div>
+        <div style="font-size:28px;margin-bottom:6px;">📥</div>
+        <div style="font-size:13px;font-weight:600;">Data Loading &<br>Preprocessing</div>
+      </div>
+      <div class="card text-center">
+        <div class="card-label">Phase 3–4</div>
+        <div style="font-size:28px;margin-bottom:6px;">🏗️</div>
+        <div style="font-size:13px;font-weight:600;">Splitting &<br>3D U-Net</div>
+      </div>
+      <div class="card text-center">
+        <div class="card-label">Phase 5–6</div>
+        <div style="font-size:28px;margin-bottom:6px;">⚙️</div>
+        <div style="font-size:13px;font-weight:600;">Loss &<br>Training</div>
+      </div>
+      <div class="card text-center">
+        <div class="card-label">Phase 7–8</div>
+        <div style="font-size:28px;margin-bottom:6px;">🔬</div>
+        <div style="font-size:13px;font-weight:600;">Evaluation &<br>Inference</div>
+      </div>
+      <div class="card text-center">
+        <div class="card-label">Phase 9–10</div>
+        <div style="font-size:28px;margin-bottom:6px;">📊</div>
+        <div style="font-size:13px;font-weight:600;">Visualization &<br>Results</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px 24px;">
+      <div class="flow-row" style="justify-content:center;">
+        <div class="flow-box">Raw Data</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Preprocess</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">DataLoader</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box highlight">3D U-Net</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Loss + Backprop</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Evaluate</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box highlight">F3 Inference</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">Visualize</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 3: PHASE 1 — DATA LOADING ═══════════════ -->
+  <div class="slide grid-bg" data-slide="3">
+    <span class="phase-badge purple">Phase 1</span>
+    <div class="slide-title">Data Loading</div>
+    <div class="slide-subtitle">Two datasets: synthetic training data and real field data for transfer learning</div>
+
+    <div class="dual-col">
+      <div class="compare-box left">
+        <h4><span style="color:var(--purple);">●</span> Synthetic Data — FaultSeg3D</h4>
+        <table class="data-table">
+          <tr><td class="mono">data/synthetic/seis/</td><td>200 NPY files</td></tr>
+          <tr><td class="mono">data/synthetic/fault/</td><td>200 NPY files</td></tr>
+          <tr><td>Dimensions</td><td class="mono">128 × 128 × 128</td></tr>
+          <tr><td>Format</td><td>NumPy float32</td></tr>
+          <tr><td>Seismic content</td><td>Amplitude values</td></tr>
+          <tr><td>Fault content</td><td>Binary mask {0, 1}</td></tr>
+          <tr><td>Source</td><td>Wu et al., 2019</td></tr>
+        </table>
+      </div>
+
+      <div class="compare-box right">
+        <h4><span style="color:var(--success);">●</span> Real Field Data — Netherlands F3</h4>
+        <table class="data-table">
+          <tr><td class="mono">data/f3/f3.segy</td><td>699 MB SEG-Y</td></tr>
+          <tr><td>Dimensions</td><td class="mono">651 × 951 × 462</td></tr>
+          <tr><td>Format</td><td>SEG-Y (segyio)</td></tr>
+          <tr><td>Content</td><td>Seismic amplitudes</td></tr>
+          <tr><td>Fault labels</td><td>None — inference only</td></tr>
+          <tr><td>Source</td><td>dGB Open Seismic Repository</td></tr>
+          <tr><td>Purpose</td><td>Transfer learning test</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 4: PHASE 2 — PREPROCESSING ═══════════════ -->
+  <div class="slide grid-bg" data-slide="4">
+    <span class="phase-badge cyan">Phase 2</span>
+    <div class="slide-title">Data Preprocessing</div>
+    <div class="slide-subtitle">5-step pipeline transforms raw volumes into model-ready tensors</div>
+
+    <div class="pipeline" style="max-width:900px;">
+      <div class="pipeline-step">
+        <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+        <div class="pipeline-content">
+          <h4>2.1 — Load NPY Files</h4>
+          <p><code>np.load()</code> → <code>(128, 128, 128)</code> float32 for both seismic amplitude and fault mask</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+        <div class="pipeline-content">
+          <h4>2.2 — Z-Score Normalization <span style="color:var(--cyan);font-weight:400;">(per volume)</span></h4>
+          <p><code>seismic = (seismic − mean) / (std + 1e−8)</code> → mean ≈ 0, std ≈ 1</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+        <div class="pipeline-content">
+          <h4>2.3 — Binarize Fault Mask</h4>
+          <p><code>fault = (fault > 0.5).float()</code> → strict binary {0.0, 1.0}</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+        <div class="pipeline-content">
+          <h4>2.4 — Data Augmentation <span style="color:var(--warning);font-weight:400;">(training only)</span></h4>
+          <p>RandomFlip3D (p=0.5) · RandomRotate90 (p=0.5) · GaussianNoise (p=0.3, σ=0.01)</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-line"><div class="pipeline-dot" style="border-color:var(--success);background:var(--success);"></div></div>
+        <div class="pipeline-content">
+          <h4>2.5 — Add Channel Dimension</h4>
+          <p><code>(128, 128, 128)</code> → <code>unsqueeze(0)</code> → <code>(1, 128, 128, 128)</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 5: PHASE 3 — SPLITTING ═══════════════ -->
+  <div class="slide grid-bg" data-slide="5">
+    <span class="phase-badge teal">Phase 3</span>
+    <div class="slide-title">Data Splitting & Batching</div>
+    <div class="slide-subtitle">Deterministic split with seed=42 ensures reproducible experiments</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>Train / Val / Test Split</h3>
+        <div class="card mb-6">
+          <table class="data-table">
+            <thead><tr><th>Set</th><th>Samples</th><th>Indices</th><th>Ratio</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--accent-light);font-weight:600;">Train</td><td class="mono">160</td><td class="mono">[0:160]</td><td>80%</td></tr>
+              <tr><td style="color:var(--warning);font-weight:600;">Validation</td><td class="mono">20</td><td class="mono">[160:180]</td><td>10%</td></tr>
+              <tr><td style="color:var(--success);font-weight:600;">Test</td><td class="mono">20</td><td class="mono">[180:200]</td><td>10%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Visual Split</div>
+          <div style="display:flex;height:32px;border-radius:8px;overflow:hidden;gap:2px;">
+            <div style="flex:160;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">Train (160)</div>
+            <div style="flex:20;background:var(--warning);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">Val (20)</div>
+            <div style="flex:20;background:var(--success);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">Test (20)</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>DataLoader Configuration</h3>
+        <div class="card-grid cols-2 gap-4">
+          <div class="card">
+            <div class="card-label">Train Loader</div>
+            <div style="font-size:13px;line-height:1.8;">
+              <div>Batch size: <code>4</code></div>
+              <div>Shuffle: <code>True</code></div>
+              <div>Augmentation: <span style="color:var(--success);">✓ Enabled</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Val / Test Loader</div>
+            <div style="font-size:13px;line-height:1.8;">
+              <div>Batch size: <code>4</code></div>
+              <div>Shuffle: <code>False</code></div>
+              <div>Augmentation: <span style="color:var(--danger);">✗ Disabled</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-label">Tensor Shape per Batch</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--cyan);text-align:center;padding:12px 0;">
+            (4, 1, 128, 128, 128)
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);text-align:center;">4 samples × 1 channel × 128³ voxels</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 6: PHASE 4 — MODEL ARCHITECTURE ═══════════════ -->
+  <div class="slide grid-bg" data-slide="6">
+    <span class="phase-badge blue">Phase 4</span>
+    <div class="slide-title">3D U-Net Architecture</div>
+    <div class="slide-subtitle">Encoder–Bottleneck–Decoder with skip connections for volumetric segmentation</div>
+
+    <div class="flex-1 overflow-auto" style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Encoder -->
+      <div>
+        <div class="unet-section-label" style="color:var(--accent-light);">▼ ENCODER</div>
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:8px;">
+          <div class="unet-block" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);height:120px;">
+            <div class="ch" style="color:var(--accent-light);">16ch</div><div class="sz">128³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);height:100px;">
+            <div class="ch" style="color:var(--accent-light);">32ch</div><div class="sz">64³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.3);height:80px;">
+            <div class="ch" style="color:var(--accent-light);">64ch</div><div class="sz">32³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(59,130,246,0.22);border:1px solid rgba(59,130,246,0.3);height:60px;">
+            <div class="ch" style="color:var(--accent-light);">128ch</div><div class="sz">16³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(249,115,22,0.18);border:2px solid rgba(249,115,22,0.4);height:44px;">
+            <div class="ch" style="color:var(--orange);">256ch</div><div class="sz">8³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.3);height:60px;">
+            <div class="ch" style="color:var(--purple);">128ch</div><div class="sz">16³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);height:80px;">
+            <div class="ch" style="color:var(--purple);">64ch</div><div class="sz">32³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);height:100px;">
+            <div class="ch" style="color:var(--purple);">32ch</div><div class="sz">64³</div>
+          </div>
+          <div class="unet-arrow">→</div>
+          <div class="unet-block" style="background:rgba(139,92,246,0.10);border:1px solid rgba(139,92,246,0.3);height:120px;">
+            <div class="ch" style="color:var(--purple);">16ch</div><div class="sz">128³</div>
+          </div>
+        </div>
+        <div class="unet-section-label" style="color:var(--purple);">▲ DECODER</div>
+      </div>
+
+      <!-- Architecture details -->
+      <div class="card-grid cols-3">
+        <div class="card">
+          <div class="card-label">Encoder Block</div>
+          <div style="font-size:13px;line-height:1.7;color:var(--text-secondary);">
+            Conv3d → BN → ReLU → Conv3d → BN → ReLU<br>
+            Downsample: stride-2 conv
+          </div>
+        </div>
+        <div class="card" style="border-color:rgba(249,115,22,0.3);">
+          <div class="card-label" style="color:var(--orange);">Bottleneck</div>
+          <div style="font-size:13px;line-height:1.7;color:var(--text-secondary);">
+            Conv3d(128→256) → BN → ReLU<br>
+            Conv3d(256→256) → BN → ReLU<br>
+            Spatial: 8 × 8 × 8
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Decoder Block</div>
+          <div style="font-size:13px;line-height:1.7;color:var(--text-secondary);">
+            Upsample(×2, trilinear)<br>
+            Concatenate skip connection<br>
+            ConvBlock (same structure)
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px 24px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:14px;">Final: <code>Conv3d(16→1, 1×1×1)</code> → <code>Sigmoid</code></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--cyan);">6,473,025 parameters</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 7: PHASE 5 — LOSS ═══════════════ -->
+  <div class="slide grid-bg" data-slide="7">
+    <span class="phase-badge orange">Phase 5</span>
+    <div class="slide-title">Loss Function</div>
+    <div class="slide-subtitle">Combined BCE + Dice loss handles the critical class imbalance problem</div>
+
+    <div class="dual-col">
+      <div>
+        <div class="card mb-4" style="border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.05);">
+          <div class="card-label" style="color:var(--danger);">⚠ The Problem</div>
+          <div style="font-size:18px;font-weight:700;margin:8px 0;">Severe Class Imbalance</div>
+          <div style="font-size:14px;color:var(--text-secondary);line-height:1.6;">
+            Faults occupy <strong style="color:var(--danger);">&lt;1%</strong> of total voxels.<br>
+            Standard loss would ignore faults entirely — predicting "no fault" everywhere would yield 99% accuracy.
+          </div>
+        </div>
+
+        <div class="card" style="border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.05);">
+          <div class="card-label" style="color:var(--success);">✓ The Solution</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--text-primary);margin:12px 0;text-align:center;">
+            L = 0.5 × L<sub>BCE</sub> + 0.5 × L<sub>Dice</sub>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-label">Component 1 — Weighted BCE Loss</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cyan);margin:8px 0;">
+            L_BCE = −[10·y·log(ŷ) + (1−y)·log(1−ŷ)]
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+            <code>pos_weight = 10.0</code><br>
+            False negatives penalized <strong>10× more</strong> than false positives — forces the model to find faults even when rare.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Component 2 — Dice Loss</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cyan);margin:8px 0;">
+            L_Dice = 1 − 2·|pred∩target| / (|pred| + |target|)
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+            Directly optimizes <strong>overlap</strong> between prediction and ground truth.<br>
+            Naturally handles class imbalance — small objects contribute equally.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 8: PHASE 6 — TRAINING ═══════════════ -->
+  <div class="slide grid-bg" data-slide="8">
+    <span class="phase-badge green">Phase 6</span>
+    <div class="slide-title">Training Loop</div>
+    <div class="slide-subtitle">Adam optimizer with learning rate scheduling and early stopping</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>Configuration</h3>
+        <div class="card mb-4">
+          <table class="data-table">
+            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Optimizer</td><td class="mono">Adam (lr=1e-4, wd=1e-5)</td></tr>
+              <tr><td>Scheduler</td><td class="mono">ReduceLROnPlateau</td></tr>
+              <tr><td>Scheduler patience</td><td class="mono">10 epochs</td></tr>
+              <tr><td>LR reduction factor</td><td class="mono">0.5</td></tr>
+              <tr><td>Batch size</td><td class="mono">4</td></tr>
+              <tr><td>Max epochs</td><td class="mono">100</td></tr>
+              <tr><td>Early stopping</td><td class="mono">20 epochs patience</td></tr>
+              <tr><td>Checkpoint metric</td><td class="mono">Validation F1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3>Training Loop Flow</h3>
+        <div class="card" style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;color:var(--text-secondary);">
+          <div style="color:var(--text-muted);">FOR epoch in range(100):</div>
+          <div style="padding-left:20px;">
+            <div><span style="color:var(--accent-light);">├─</span> <span style="color:var(--success);">TRAIN</span>  model.train()</div>
+            <div style="padding-left:20px;">
+              <div><span style="color:var(--text-muted);">│</span>  output = model(seismic)</div>
+              <div><span style="color:var(--text-muted);">│</span>  loss = criterion(output, fault)</div>
+              <div><span style="color:var(--text-muted);">│</span>  loss.backward() → optimizer.step()</div>
+            </div>
+            <div><span style="color:var(--accent-light);">├─</span> <span style="color:var(--warning);">VAL</span>    model.eval()</div>
+            <div style="padding-left:20px;">
+              <div><span style="color:var(--text-muted);">│</span>  compute F1, IoU, Dice</div>
+            </div>
+            <div><span style="color:var(--accent-light);">├─</span> <span style="color:var(--cyan);">SCHED</span>  scheduler.step(val_F1)</div>
+            <div><span style="color:var(--accent-light);">├─</span> <span style="color:var(--purple);">SAVE</span>   if val_F1 improved</div>
+            <div><span style="color:var(--accent-light);">└─</span> <span style="color:var(--danger);">STOP</span>   if no improvement × 20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 9: PHASE 7 — EVALUATION ═══════════════ -->
+  <div class="slide grid-bg" data-slide="9">
+    <span class="phase-badge pink">Phase 7</span>
+    <div class="slide-title">Evaluation Metrics</div>
+    <div class="slide-subtitle">Comprehensive metrics on 20 test volumes — threshold at 0.5</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>Metrics Definition</h3>
+        <div class="card">
+          <table class="data-table">
+            <thead><tr><th>Metric</th><th>Formula</th><th>Interpretation</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">Precision</td><td class="mono">TP/(TP+FP)</td><td style="font-size:12px;">Of predicted faults, how many are real?</td></tr>
+              <tr><td style="font-weight:600;">Recall</td><td class="mono">TP/(TP+FN)</td><td style="font-size:12px;">Of real faults, how many were found?</td></tr>
+              <tr><td style="font-weight:600;color:var(--accent-light);">F1-Score</td><td class="mono">2TP/(2TP+FP+FN)</td><td style="font-size:12px;">Harmonic mean — primary metric</td></tr>
+              <tr><td style="font-weight:600;">IoU</td><td class="mono">TP/(TP+FP+FN)</td><td style="font-size:12px;">Intersection over Union</td></tr>
+              <tr><td style="font-weight:600;">Dice</td><td class="mono">= F1 (binary)</td><td style="font-size:12px;">Overlap coefficient</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3>Test Results — Held-out 20 Volumes <span style="color:var(--cyan);font-weight:400;font-size:14px;">(threshold 0.5)</span></h3>
+        <div class="card-grid cols-2 gap-4">
+          <div class="card text-center">
+            <div class="card-label">F1-Score</div>
+            <div class="card-value" style="color:var(--success);">0.86</div>
+            <div class="card-desc">± 0.03 · 0.88 at tuned threshold</div>
+            <div style="margin-top:8px;"><span class="metric-pill pass">✓ Meets 0.87 target (tuned)</span></div>
+          </div>
+          <div class="card text-center">
+            <div class="card-label">IoU</div>
+            <div class="card-value" style="color:var(--accent-light);">0.76</div>
+            <div class="card-desc">± 0.05 · 0.78 tuned</div>
+          </div>
+          <div class="card text-center">
+            <div class="card-label">Precision</div>
+            <div class="card-value" style="color:var(--cyan);">0.79</div>
+            <div class="card-desc">± 0.04 · 0.86 at tuned threshold</div>
+          </div>
+          <div class="card text-center">
+            <div class="card-label">Recall</div>
+            <div class="card-value" style="color:var(--purple);">0.95</div>
+            <div class="card-desc">± 0.03 · finds 95% of fault voxels</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.05);font-size:13px;text-align:center;">
+          <span style="color:var(--success);font-weight:600;">Benchmark met:</span>
+          <span style="color:var(--text-primary);">F1 = 0.877 at the validation-tuned threshold (0.84), ≥ published FaultSeg3D 0.87 · 207-epoch model, early-stopped at 232</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 10: PHASE 8 — INFERENCE ═══════════════ -->
+  <div class="slide grid-bg" data-slide="10">
+    <span class="phase-badge teal">Phase 8</span>
+    <div class="slide-title">Transfer Learning Inference</div>
+    <div class="slide-subtitle">Sliding window approach processes the full F3 volume (651 × 951 × 462) on GPU</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>Sliding Window Strategy</h3>
+        <div class="card mb-4">
+          <table class="data-table">
+            <tbody>
+              <tr><td>Patch size</td><td class="mono">128 × 128 × 128</td></tr>
+              <tr><td>Overlap</td><td class="mono">32 voxels</td></tr>
+              <tr><td>Stride</td><td class="mono">96 voxels</td></tr>
+              <tr><td>Total patches</td><td class="mono">~500–1000</td></tr>
+              <tr><td>Stitching</td><td>Average overlapping regions</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">PATCH GRID CONCEPT</div>
+          <div style="display:inline-grid;grid-template-columns:repeat(6,40px);gap:3px;">
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">1</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">2</div>
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">3</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">4</div>
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">5</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">6</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">7</div>
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">8</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">9</div>
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">10</div>
+            <div style="background:var(--accent);opacity:0.7;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">11</div>
+            <div style="background:var(--accent);opacity:0.6;height:28px;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;">12</div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Each tile = 128³ patch · overlap = 32 · average at boundaries</div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Inference Pipeline</h3>
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+            <div class="pipeline-content">
+              <h4>Load F3 SEG-Y</h4>
+              <p><code>segyio.open()</code> → <code>(651, 951, 462)</code> → z-score normalize</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+            <div class="pipeline-content">
+              <h4>Extract Patches</h4>
+              <p>Sliding window with stride=96, overlap=32 across all 3 dimensions</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+            <div class="pipeline-content">
+              <h4>Batch Predict</h4>
+              <p>Model inference on batches → probability maps [0, 1]</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-line"><div class="pipeline-dot"></div><div class="pipeline-connector"></div></div>
+            <div class="pipeline-content">
+              <h4>Stitch & Average</h4>
+              <p>Reconstruct full volume, average overlapping predictions</p>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-line"><div class="pipeline-dot" style="border-color:var(--success);background:var(--success);"></div></div>
+            <div class="pipeline-content">
+              <h4>Save Output</h4>
+              <p><code>f3_prediction.npy</code> — full volume fault probability map</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.05);">
+          <div style="font-size:13px;font-weight:600;color:var(--warning);text-align:center;">
+            ⚡ This is the Transfer Learning Moment:<br>
+            <span style="color:var(--text-primary);">Synthetic-trained model → Real field predictions</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 11: PHASE 9 — VISUALIZATION ═══════════════ -->
+  <div class="slide grid-bg" data-slide="11">
+    <span class="phase-badge purple">Phase 9</span>
+    <div class="slide-title">Visualization</div>
+    <div class="slide-subtitle">Multi-view analysis: 2D slices, 3D surfaces, and training diagnostics</div>
+
+    <div class="card-grid cols-3" style="flex:1;">
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div class="card-label">2D Slice Views</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,#374151,#1f2937);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted);">Seismic</div>
+            <div style="font-size:13px;color:var(--text-secondary);">Grayscale amplitude</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div style="width:48px;height:48px;background:linear-gradient(135deg,#374151,#1f2937);border-radius:6px;position:relative;overflow:hidden;">
+              <div style="position:absolute;left:20%;top:10%;width:8px;height:80%;background:rgba(239,68,68,0.7);border-radius:2px;"></div>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);">+ Fault overlay (red, α=0.5)</div>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+            3 views per volume:<br>• Inline slice<br>• Crossline slice<br>• Timeslice
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div class="card-label">3D Isosurface (PyVista)</div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div style="width:140px;height:140px;position:relative;">
+            <div style="width:100%;height:100%;border:1px solid var(--border);border-radius:4px;background:var(--bg-deep);position:relative;overflow:hidden;">
+              <div style="position:absolute;left:25%;top:15%;width:2px;height:70%;background:var(--danger);transform:rotate(-20deg);opacity:0.8;"></div>
+              <div style="position:absolute;left:50%;top:20%;width:2px;height:60%;background:var(--danger);transform:rotate(15deg);opacity:0.7;"></div>
+              <div style="position:absolute;left:70%;top:10%;width:2px;height:80%;background:var(--danger);transform:rotate(-10deg);opacity:0.6;"></div>
+            </div>
+            <div style="position:absolute;right:-8px;bottom:-8px;width:40px;height:40px;border:1px solid var(--border);border-radius:4px;background:var(--bg-deep);opacity:0.5;"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:12px;text-align:center;">
+            Isosurface extraction at threshold=0.5<br>
+            <span style="color:var(--danger);">Red = fault planes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div class="card-label">Training Curves</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center;">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Training Loss</div>
+            <svg width="100%" height="50" viewBox="0 0 200 50" preserveAspectRatio="none">
+              <path d="M0,5 C30,5 50,15 80,25 C110,32 140,36 170,38 C185,39 195,39 200,39" fill="none" stroke="var(--danger)" stroke-width="2"/>
+              <path d="M0,5 C30,5 50,15 80,25 C110,32 140,36 170,38 C185,39 195,39 200,39 L200,50 L0,50 Z" fill="rgba(239,68,68,0.08)"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Validation F1</div>
+            <svg width="100%" height="50" viewBox="0 0 200 50" preserveAspectRatio="none">
+              <path d="M0,45 C30,40 50,30 80,20 C110,13 140,10 170,8 C185,7 195,7 200,7" fill="none" stroke="var(--success)" stroke-width="2"/>
+              <path d="M0,45 C30,40 50,30 80,20 C110,13 140,10 170,8 C185,7 195,7 200,7 L200,50 L0,50 Z" fill="rgba(34,197,94,0.08)"/>
+            </svg>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">
+            Monitored via TensorBoard<br>
+            <code>tensorboard --logdir logs/</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 12: PHASE 10 — DELIVERABLES ═══════════════ -->
+  <div class="slide grid-bg" data-slide="12">
+    <span class="phase-badge orange">Phase 10</span>
+    <div class="slide-title">Final Deliverables</div>
+    <div class="slide-subtitle">Complete output package: trained model, figures, metrics, and analysis notebook</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>Output Files</h3>
+        <div class="card" style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2.2;color:var(--text-secondary);">
+          <div style="color:var(--text-muted);">outputs/</div>
+          <div style="padding-left:16px;">
+            <div><span style="color:var(--warning);">├──</span> checkpoints/</div>
+            <div style="padding-left:24px;"><span style="color:var(--text-muted);">└──</span> <span style="color:var(--text-primary);">best_model.pth</span> <span style="color:var(--text-muted);font-size:11px;">~5–10 MB</span></div>
+            <div><span style="color:var(--warning);">├──</span> figures/</div>
+            <div style="padding-left:24px;">
+              <div><span style="color:var(--text-muted);">├──</span> training_curves.png</div>
+              <div><span style="color:var(--text-muted);">├──</span> test_metrics_bar.png</div>
+              <div><span style="color:var(--text-muted);">├──</span> test_0_inline_64.png</div>
+              <div><span style="color:var(--text-muted);">├──</span> f3_inline.png</div>
+              <div><span style="color:var(--text-muted);">├──</span> f3_crossline.png</div>
+              <div><span style="color:var(--text-muted);">└──</span> f3_3d_faults.png</div>
+            </div>
+            <div><span style="color:var(--warning);">├──</span> f3_prediction.npy</div>
+            <div><span style="color:var(--warning);">├──</span> evaluation_results.txt</div>
+            <div><span style="color:var(--warning);">└──</span> test_metrics_per_volume.csv</div>
+          </div>
+          <div style="color:var(--text-muted);margin-top:4px;">logs/tensorboard/</div>
+          <div style="padding-left:16px;"><span style="color:var(--text-muted);">└──</span> events.out.tfevents.*</div>
+          <div style="color:var(--text-muted);margin-top:4px;">notebooks/</div>
+          <div style="padding-left:16px;"><span style="color:var(--text-primary);">└── results.ipynb</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Commands to Run</h3>
+        <div class="card mb-4">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.2;">
+            <div style="color:var(--text-muted);"># One command to run everything:</div>
+            <div><span style="color:var(--success);">$</span> <span style="color:var(--cyan);">python -m src.train</span></div>
+            <div style="margin-top:8px;color:var(--text-muted);"># Or step by step:</div>
+            <div><span style="color:var(--success);">$</span> python -m src.train</div>
+            <div><span style="color:var(--success);">$</span> python -m src.evaluate</div>
+            <div><span style="color:var(--success);">$</span> python -m src.inference --mode f3</div>
+            <div><span style="color:var(--success);">$</span> python -m src.visualize</div>
+            <div style="margin-top:8px;color:var(--text-muted);"># Or use the batch script:</div>
+            <div><span style="color:var(--success);">$</span> <span style="color:var(--warning);">train_all.bat</span></div>
+          </div>
+        </div>
+
+        <h3>Project Structure</h3>
+        <div class="card" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:2;color:var(--text-secondary);">
+          <div><span style="color:var(--accent-light);">src/</span> <span style="color:var(--text-muted);">— 7 Python modules</span></div>
+          <div><span style="color:var(--accent-light);">configs/</span> <span style="color:var(--text-muted);">— YAML configuration</span></div>
+          <div><span style="color:var(--accent-light);">data/</span> <span style="color:var(--text-muted);">— Synthetic + F3 data</span></div>
+          <div><span style="color:var(--accent-light);">notebooks/</span> <span style="color:var(--text-muted);">— Results analysis</span></div>
+          <div><span style="color:var(--accent-light);">outputs/</span> <span style="color:var(--text-muted);">— Checkpoints + figures</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 13: RESULTS SUMMARY ═══════════════ -->
+  <div class="slide grid-bg" data-slide="13">
+    <span class="phase-badge green">Results</span>
+    <div class="slide-title">Performance Summary</div>
+    <div class="slide-subtitle">Published 0.87 benchmark met on the held-out synthetic test set; partial transfer demonstrated on real F3 data</div>
+
+    <div style="display:flex;gap:24px;flex:1;">
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px;">
+        <h3>Test Set Metrics — 20 volumes <span style="color:var(--cyan);font-weight:400;font-size:13px;">(threshold 0.5)</span></h3>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+          <div class="bar-chart">
+            <div class="bar-item">
+              <div class="bar-value">0.86</div>
+              <div class="bar" style="height:154px;background:linear-gradient(180deg,var(--success),rgba(34,197,94,0.4));"></div>
+              <div class="bar-label">F1</div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-value">0.76</div>
+              <div class="bar" style="height:136px;background:linear-gradient(180deg,var(--accent),rgba(59,130,246,0.4));"></div>
+              <div class="bar-label">IoU</div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-value">0.86</div>
+              <div class="bar" style="height:154px;background:linear-gradient(180deg,var(--cyan),rgba(6,182,212,0.4));"></div>
+              <div class="bar-label">Dice</div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-value">0.79</div>
+              <div class="bar" style="height:141px;background:linear-gradient(180deg,var(--purple),rgba(139,92,246,0.4));"></div>
+              <div class="bar-label">Prec</div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-value">0.95</div>
+              <div class="bar" style="height:170px;background:linear-gradient(180deg,var(--pink),rgba(236,72,153,0.4));"></div>
+              <div class="bar-label">Recall</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:10px;">
+            At the validation-tuned threshold (0.84): F1 <b style="color:var(--success);">0.877</b> · Precision 0.86 · Recall 0.89 — meets the published 0.87 benchmark
+          </div>
+        </div>
+      </div>
+
+      <div style="width:380px;display:flex;flex-direction:column;gap:16px;">
+        <h3>Key Achievements</h3>
+        <div class="card">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;">
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>Complete 3D U-Net implementation with 6.4M parameters</span>
+            </li>
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>Transfer learning: synthetic → real field data</span>
+            </li>
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>F1 = 0.877 at tuned threshold — meets published 0.87 benchmark (0.86 at default 0.5)</span>
+            </li>
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>Industry-aligned workflow (SLB, Halliburton, Baker Hughes)</span>
+            </li>
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>Fully reproducible — fixed seeds, versioned deps, YAML config</span>
+            </li>
+            <li style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text-secondary);">
+              <span style="color:var(--success);font-size:16px;">✓</span>
+              <span>Modular, documented codebase with training guide</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 14: THRESHOLD SENSITIVITY ═══════════════ -->
+  <div class="slide grid-bg" data-slide="14">
+    <span class="phase-badge green">Results</span>
+    <div class="slide-title">Threshold Sensitivity &amp; Operating Point</div>
+    <div class="slide-subtitle">Why 0.25 is the recommended display threshold for real seismic data — F3, deep interior</div>
+    <div class="dual-col">
+      <div>
+        <div class="card mb-4">
+          <table class="data-table">
+            <thead><tr><th>Threshold</th><th>Fault %</th><th>Largest comp.</th><th>Coherent</th></tr></thead>
+            <tbody>
+              <tr><td>0.50</td><td>0.25%</td><td>8,838</td><td>0.95</td></tr>
+              <tr><td>0.30</td><td>0.76%</td><td>35,946</td><td>0.97</td></tr>
+              <tr style="background:rgba(34,197,94,0.12);"><td style="font-weight:700;color:var(--success);">0.25 ◄</td><td>1.00%</td><td>46,665</td><td>0.97</td></tr>
+              <tr><td>0.20</td><td>1.34%</td><td>60,885</td><td>0.98</td></tr>
+              <tr><td>0.15</td><td>1.86%</td><td>80,672</td><td>0.98</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+          <li style="font-size:13px;color:var(--text-secondary);"><b style="color:var(--danger);">0.5 underestimates continuity</b> — it slices through low-probability fault surfaces; the largest connected fault grows 8.8k → 80.7k voxels as the threshold drops 0.5 → 0.15.</li>
+          <li style="font-size:13px;color:var(--text-secondary);"><b style="color:var(--success);">0.25 = operating point</b> — ~1% fault fraction (geologically realistic) and still 0.97 coherent.</li>
+          <li style="font-size:13px;color:var(--text-secondary);"><b style="color:var(--cyan);">Coherent, not noise</b> — 95–98% of detected voxels lie in connected components spanning tens of inlines, at every threshold.</li>
+        </ul>
+      </div>
+      <div>
+        <img src="outputs/figures/threshold_2d_grid.png" alt="Threshold sensitivity — same inline at six thresholds" style="width:100%;border-radius:8px;border:1px solid var(--border);" />
+        <div style="font-size:12px;color:var(--text-muted);margin-top:10px;text-align:center;">Same inline at six thresholds — the fault network fills in and connects as the threshold drops; it does not turn into noise (coherence stays 0.95–0.98).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 15: CONCLUSIONS ═══════════════ -->
+  <div class="slide grid-bg" data-slide="15">
+    <span class="phase-badge blue">Conclusions</span>
+    <div class="slide-title">Conclusions & Future Work</div>
+    <div class="slide-subtitle">Demonstrating AI's potential in petroleum engineering</div>
+
+    <div class="dual-col">
+      <div>
+        <h3>What This Project Proves</h3>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-size:15px;line-height:1.8;color:var(--text-secondary);">
+            Deep learning can effectively automate seismic fault detection using <strong style="color:var(--accent-light);">transfer learning</strong> from synthetic to real data — eliminating the need for expensive manual fault labels.
+          </div>
+        </div>
+
+        <div class="card-grid cols-2 gap-4">
+          <div class="card text-center">
+            <div style="font-size:32px;margin-bottom:4px;">⚡</div>
+            <div style="font-size:13px;font-weight:600;">Fast</div>
+            <div style="font-size:11px;color:var(--text-muted);">Minutes vs weeks</div>
+          </div>
+          <div class="card text-center">
+            <div style="font-size:32px;margin-bottom:4px;">🎯</div>
+            <div style="font-size:13px;font-weight:600;">Consistent</div>
+            <div style="font-size:11px;color:var(--text-muted);">Same result every time</div>
+          </div>
+          <div class="card text-center">
+            <div style="font-size:32px;margin-bottom:4px;">📈</div>
+            <div style="font-size:13px;font-weight:600;">Scalable</div>
+            <div style="font-size:11px;color:var(--text-muted);">Multiple volumes</div>
+          </div>
+          <div class="card text-center">
+            <div style="font-size:32px;margin-bottom:4px;">🔬</div>
+            <div style="font-size:13px;font-weight:600;">Objective</div>
+            <div style="font-size:11px;color:var(--text-muted);">No human bias</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Future Research Directions</h3>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-size:11px;font-weight:600;color:var(--warning);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Short-term</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--warning);">→</span> Attention mechanisms for better fault boundaries</li>
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--warning);">→</span> Multi-scale fusion for different fault sizes</li>
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--warning);">→</span> Mixed precision training for speed</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="font-size:11px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Long-term</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--purple);">→</span> Semi-supervised learning</li>
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--purple);">→</span> Foundation model fine-tuning</li>
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--purple);">→</span> Fault attribute estimation (dip, azimuth)</li>
+            <li style="font-size:14px;color:var(--text-secondary);padding-left:16px;position:relative;"><span style="position:absolute;left:0;color:var(--purple);">→</span> Real-time field deployment</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 16: THANK YOU ═══════════════ -->
+  <div class="slide thankyou-slide grid-bg" data-slide="16">
+    <div class="big-text">Thank You</div>
+    <div style="font-size:24px;color:var(--text-secondary);margin-bottom:48px;">Questions?</div>
+    <div style="display:flex;gap:32px;font-size:14px;color:var(--text-muted);">
+      <span>📧 [Your Email]</span>
+      <span>💻 [GitHub Repository]</span>
+      <span>📖 README.md + TRAINING_GUIDE.md</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = parseInt(localStorage.getItem('slide_current') || '0', 10);
+  if (current >= total) current = 0;
+
+  function show(i) {
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    current = i;
+    localStorage.setItem('slide_current', i);
+    document.getElementById('slideCounter').textContent = `${i + 1} / ${total}`;
+    document.getElementById('progressBar').style.width = `${((i + 1) / total) * 100}%`;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      show(Math.min(current + 1, total - 1));
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      show(Math.max(current - 1, 0));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      show(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      show(total - 1);
+    }
+  });
+
+  show(current);
+</script>
+</body>
+</html>

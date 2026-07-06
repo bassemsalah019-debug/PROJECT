@@ -1,0 +1,38 @@
+[
+  {
+    "survey": "F3",
+    "seismic_path": "data\\f3\\f3.segy",
+    "input_volume_shape": [
+      651,
+      951,
+      462
+    ],
+    "prediction_volume_shape": [
+      651,
+      951,
+      462
+    ],
+    "n_voxels": 286024662,
+    "prediction_memory_MB_float32": 1144.1,
+    "seismic_memory_MB_float32": 1144.1,
+    "saved_prediction": "outputs/verification/f3_pred_prob.npy (float16)"
+  },
+  {
+    "survey": "Penobscot",
+    "seismic_path": "data\\penobscot\\dataset.h5",
+    "input_volume_shape": [
+      601,
+      481,
+      1501
+    ],
+    "prediction_volume_shape": [
+      601,
+      481,
+      1501
+    ],
+    "n_voxels": 433910581,
+    "prediction_memory_MB_float32": 1735.6,
+    "seismic_memory_MB_float32": 1735.6,
+    "saved_prediction": "outputs/verification/penobscot_pred_prob.npy (float16)"
+  }
+]
