@@ -24,6 +24,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "bg": "#0A0E14", "panel": "#10161F", "elevated": "#141C27",
         "edge": "#1C2733", "edge_strong": "#2B3644",
         "text": "#E8EDF2", "dim": "#8A98A8", "faint": "#5B6B7C",
+        "amber_ink": "#F5A623",   # amber reads fine on dark
         "grid": "#ffffff0a", "overlay": "#0A0E14e6",
         "shadow": "0 10px 30px -18px #00000090, 0 1px 0 0 #ffffff0a inset",
     },
@@ -31,6 +32,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "bg": "#F4F1EA", "panel": "#FBFAF6", "elevated": "#FFFFFF",
         "edge": "#E4DDCF", "edge_strong": "#CDC4B2",
         "text": "#1A2028", "dim": "#5B6672", "faint": "#98A0AC",
+        "amber_ink": "#8A5A00",   # darkened amber for AA text on light
         "grid": "#0a0e1408", "overlay": "#F4F1EAe6",
         "shadow": "0 12px 30px -20px #4a422e40, 0 1px 0 0 #ffffff inset",
     },
@@ -81,7 +83,7 @@ def build_css(mode: str = "dark") -> str:
   --bg:{c['bg']}; --panel:{c['panel']}; --elevated:{c['elevated']};
   --edge:{c['edge']}; --edge-strong:{c['edge_strong']};
   --text:{c['text']}; --dim:{c['dim']}; --faint:{c['faint']};
-  --amber:{AMBER}; --fault:{FAULT_RED}; --marine:{MARINE};
+  --amber:{AMBER}; --amber-ink:{c['amber_ink']}; --fault:{FAULT_RED}; --marine:{MARINE};
   --success:{SUCCESS}; --warning:{WARNING}; --danger:{DANGER};
   --shadow:{c['shadow']};
   --r-sm:6px; --r-md:10px; --r-lg:14px;
@@ -112,7 +114,7 @@ body, p, div, label, .stMarkdown {{ font-family:'Inter',sans-serif; }}
 .sfn-card .k {{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em; }}
 .sfn-card .v {{ font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:var(--text); line-height:1.15; margin-top:2px; }}
 .sfn-card .s {{ font-size:12.5px; color:var(--dim); margin-top:2px; }}
-.sfn-accent {{ color:var(--amber); }}
+.sfn-accent {{ color:var(--amber-ink); }}
 
 /* --- section header --- */
 .sfn-section {{ display:flex; align-items:baseline; gap:var(--s3); margin:var(--s2) 0 var(--s3); }}
@@ -120,8 +122,8 @@ body, p, div, label, .stMarkdown {{ font-family:'Inter',sans-serif; }}
 .sfn-section .d {{ font-size:12.5px; color:var(--dim); }}
 
 /* --- chips + badges --- */
-.sfn-chip {{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber);
-  background:color-mix(in srgb, var(--amber) 10%, transparent); border:1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+.sfn-chip {{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber-ink);
+  background:color-mix(in srgb, var(--amber) 12%, transparent); border:1px solid color-mix(in srgb, var(--amber) 34%, transparent);
   border-radius:var(--r-sm); padding:2px 9px; margin:0 6px 4px 0; }}
 .sfn-badge {{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:2px 10px; border-radius:999px; }}
 .sfn-badge-ok {{ color:var(--success); background:color-mix(in srgb,var(--success) 12%,transparent); }}

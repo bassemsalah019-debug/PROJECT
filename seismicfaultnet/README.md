@@ -30,6 +30,19 @@ bash seismicfaultnet/run.sh
 7. **AI Report (EN/AR)** — bilingual report from the stats JSON + branded Arabic PDF.
 8. **Export & Settings** — download mask/prob/stats/PDF, cache manager, config viewer.
 
+## Design system — "Subsurface Command v2"
+- **Dual theme:** dark (primary, deep-subsurface) + a light "paper-log" theme — toggle in the
+  sidebar (**Appearance**). One token source in [`app/theme.py`](app/theme.py) (`build_css(mode)`);
+  Plotly viewers follow the active theme.
+- **Type:** Space Grotesk (display) · Inter (body) · JetBrains Mono (data readouts) · Cairo (Arabic).
+- **Signature:** the live **wiggle-trace header** (a real amplitude trace from your volume, with a
+  slow scan shimmer and amber glow at faults).
+- **Motion & a11y:** 160–240 ms transitions, focus-visible rings, WCAG-AA contrast in both themes,
+  full `prefers-reduced-motion` off-switch.
+- **Bilingual:** the AI report renders Arabic **RTL** with an Arabic-capable font + branded Arabic PDF.
+- Design docs: [`docs/AUDIT_UIUX.md`](docs/AUDIT_UIUX.md) · [`docs/REDESIGN_PLAN.md`](docs/REDESIGN_PLAN.md)
+  · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/LOOP_LOG.md`](docs/LOOP_LOG.md) · [`docs/BEFORE_AFTER.md`](docs/BEFORE_AFTER.md).
+
 ## Honesty note (important for the defense)
 This model is a **plain 3D U-Net — no dropout, no attention gates**. So:
 - Uncertainty uses **Test-Time Augmentation** (not MC-Dropout).
