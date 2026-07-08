@@ -49,7 +49,9 @@ def render(cfg, state) -> None:
         c1.plotly_chart(slice_view(arr[il], f"{name} · Inline {il}", "Crossline", "Time",
                                    p2=stt.p2, p98=stt.p98, height=300), use_container_width=True)
         fig = go.Figure(_hist(arr, name, theme.MARINE))
-        fig.update_layout(template="plotly_dark", paper_bgcolor=theme.BG_DEEP, plot_bgcolor=theme.PANEL,
+        pc = theme.colors()
+        fig.update_layout(template=theme.plotly_template(), paper_bgcolor=pc["bg"], plot_bgcolor=pc["panel"],
+                          font=dict(color=pc["dim"]),
                           height=300, margin=dict(l=30, r=10, t=30, b=30), title="Amplitude histogram")
         c2.plotly_chart(fig, use_container_width=True)
         st.caption(f"💡 {why}")

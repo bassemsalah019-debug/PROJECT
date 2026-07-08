@@ -25,7 +25,10 @@ from seismicfaultnet.app.pages import (
 
 st.set_page_config(page_title="SeismicFaultNet — Subsurface Command",
                    page_icon="🌋", layout="wide", initial_sidebar_state="expanded")
-st.markdown(theme.CSS, unsafe_allow_html=True)
+
+# Theme is chosen in the sidebar (below); read it first so the whole page follows.
+mode = st.session_state.setdefault("ui_theme", "dark")
+st.markdown(theme.build_css(mode), unsafe_allow_html=True)
 
 cfg = get_config()
 state = ss()
@@ -54,11 +57,19 @@ with st.sidebar:
     st.markdown(theme.strata(), unsafe_allow_html=True)
     choice = st.radio("Navigate", list(PAGES.keys()), label_visibility="collapsed")
     st.markdown(theme.strata(), unsafe_allow_html=True)
+
+    # Theme toggle (Dark primary / Light "paper log")
+    st.markdown("<div class='sfn-sub'>Appearance</div>", unsafe_allow_html=True)
+    st.radio("Theme", ["dark", "light"], key="ui_theme", horizontal=True,
+             format_func=str.capitalize, label_visibility="collapsed")
+
+    st.markdown(theme.strata(), unsafe_allow_html=True)
     gi = gpu_info()
     badge = "sfn-badge-ok" if gi["ok"] else "sfn-badge-warn"
     st.markdown(
         f"<div class='sfn-sub'>Hardware</div>"
-        f"<div class='sfn-mono' style='font-size:12px'><span class='{badge}'>●</span> {gi['name']}"
+        f"<div class='sfn-mono' style='font-size:12px'><span class='sfn-dot' "
+        f"style='background:{'var(--success)' if gi['ok'] else 'var(--warning)'}'></span> {gi['name']}"
         + (f"<br>{gi['total_mb']} MB VRAM" if gi['ok'] else "") + "</div>",
         unsafe_allow_html=True,
     )
