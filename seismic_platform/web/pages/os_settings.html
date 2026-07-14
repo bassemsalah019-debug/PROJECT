@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings | Aether Seismic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/static/js/tailwind-theme-os.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/theme-os.css" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface h-screen w-screen overflow-hidden flex flex-col antialiased">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-grid-margin py-unit h-16 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 flex-shrink-0 z-50">
+<div class="flex items-center gap-8">
+<div class="font-display-xl text-headline-md font-bold tracking-tighter text-primary-fixed">AETHER SEISMIC</div>
+<nav class="hidden md:flex gap-6 items-center h-full">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed transition-colors flex items-center gap-2 text-body-md" href="#"><span class="material-symbols-outlined text-[18px]">explore</span> Explorer</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed transition-colors flex items-center gap-2 text-body-md" href="#"><span class="material-symbols-outlined text-[18px]">precision_manufacturing</span> Inference</a>
+</nav>
+</div>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-body-md border border-primary-fixed/30">AS</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="flex flex-col items-center py-component-gap bg-surface-container-low/60 backdrop-blur-2xl w-[100px] border-r border-outline-variant/20 flex-shrink-0 z-40 justify-between">
+<div class="flex flex-col gap-2 w-full px-2">
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">grid_view</span><span class="font-label-caps text-label-caps">Dashboard</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">precision_manufacturing</span><span class="font-label-caps text-label-caps">Inference</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">insights</span><span class="font-label-caps text-label-caps">Prospecting</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">description</span><span class="font-label-caps text-label-caps">Reports</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl bg-primary-container/20 text-primary-fixed border-l-4 border-primary" href="#"><span class="material-symbols-outlined text-[24px] fill-icon">settings</span><span class="font-label-caps text-label-caps">Settings</span></a>
+</div>
+</aside>
+<!-- Main -->
+<main class="flex-1 overflow-y-auto p-grid-margin scrollbar-hide">
+<div class="max-w-4xl mx-auto flex flex-col gap-component-gap">
+<div class="border-b border-outline-variant/30 pb-4">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Settings</h1>
+<p class="text-on-surface-variant text-sm mt-1">Configure the AI Copilot provider, knowledge index, and platform behavior.</p>
+</div>
+
+<!-- LLM Provider -->
+<section class="glass-panel rounded-xl p-container-padding flex flex-col gap-4">
+<h2 class="font-headline-md text-[18px] text-on-surface font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-primary-fixed">smart_toy</span> AI Copilot Provider</h2>
+<p class="text-code-sm text-on-surface-variant">Keys are stored server-side only. The Offline provider needs no key and never fails a demo.</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="provider-grid"></div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">MODEL</label>
+<input id="model-input" class="bg-surface-container-high border border-outline-variant/50 text-on-surface rounded-lg px-3 py-2 text-sm font-code-sm focus:border-primary outline-none" placeholder="e.g. gpt-4o-mini / claude-sonnet-4-6 / gemini-1.5-flash"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-label-caps text-on-surface-variant">API KEY <span id="key-state" class="text-primary-fixed"></span></label>
+<input id="key-input" type="password" class="bg-surface-container-high border border-outline-variant/50 text-on-surface rounded-lg px-3 py-2 text-sm font-code-sm focus:border-primary outline-none" placeholder="Paste key (leave blank to keep existing)"/>
+</div>
+<div class="flex gap-2">
+<button id="save-btn" class="btn-primary rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">save</span> Save</button>
+<button id="test-btn" class="btn-ghost rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">bolt</span> Test</button>
+<span id="save-status" class="text-code-sm text-on-surface-variant self-center"></span>
+</div>
+</section>
+
+<!-- RAG -->
+<section class="glass-panel rounded-xl p-container-padding flex flex-col gap-4">
+<h2 class="font-headline-md text-[18px] text-on-surface font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-primary-fixed">menu_book</span> Knowledge Index (RAG)</h2>
+<p class="text-code-sm text-on-surface-variant">The Copilot answers only from indexed project documents (reports, metrics, architecture). Drop extra files (e.g. Thebe) into <code>knowledge/</code> then reindex.</p>
+<div id="rag-status" class="text-code-sm text-on-surface-variant font-code-sm">Loading index status…</div>
+<div><button id="reindex-btn" class="btn-ghost rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 w-fit"><span class="material-symbols-outlined text-[18px]">sync</span> Rebuild Index</button></div>
+</section>
+
+<!-- Color semantics -->
+<section class="glass-panel rounded-xl p-container-padding flex flex-col gap-4">
+<h2 class="font-headline-md text-[18px] text-on-surface font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-primary-fixed">palette</span> Color Semantics</h2>
+<div id="color-legend" class="flex flex-wrap gap-4"></div>
+</section>
+
+<!-- System -->
+<section class="glass-panel rounded-xl p-container-padding flex flex-col gap-3">
+<h2 class="font-headline-md text-[18px] text-on-surface font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-primary-fixed">memory</span> System</h2>
+<div id="system-info" class="grid grid-cols-2 md:grid-cols-4 gap-3 font-code-sm text-code-sm"></div>
+</section>
+</div>
+</main>
+</div>
+</body></html>

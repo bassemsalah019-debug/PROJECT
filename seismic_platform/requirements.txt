@@ -1,0 +1,22 @@
+# SeismicDetect AI platform — backend runtime dependencies.
+# Install torch separately (CPU or CUDA) BEFORE this file, e.g.:
+#   pip install torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu
+# The app is inference-only and reuses the repo's src/ + seismicfaultnet/core/.
+
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+numpy>=1.26
+scipy>=1.11
+scikit-image>=0.22
+pillow>=10.0
+matplotlib>=3.8          # imported transitively by src.inference (SEG-Y/eval helpers)
+segyio>=1.9              # SEG-Y volume loading
+reportlab>=4.0           # prediction-summary + generated PDFs
+python-pptx>=0.6.23      # generated PowerPoint reports
+pypdf>=4.0               # index PDF documents dropped into knowledge/
+httpx>=0.27              # LLM provider calls (OpenAI / Anthropic / Gemini)
+huggingface_hub>=0.24    # fetch the checkpoint from a private repo at runtime (HF Space)
+pyyaml>=6.0
+pydantic>=2.5
