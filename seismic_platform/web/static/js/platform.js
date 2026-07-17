@@ -50,13 +50,11 @@
     prospecting: "/prospect", prospect: "/prospect", insights: "/prospect",
     reports: "/reports", description: "/reports",
     settings: "/settings",
-    // everything analytics/dashboard/data/models maps to the analytics dashboard
-    dashboard: "/analytics", grid_view: "/analytics", analytics: "/analytics",
-    data: "/analytics", database: "/analytics",
-    models: "/analytics", layers: "/analytics",
-    explorer: "/analytics", explore: "/analytics",
-    architecture: "/analytics", "mission control": "/analytics",
-    rocket_launch: "/analytics",
+    // dashboard / data / models now have real, distinct pages
+    dashboard: "/dashboard", grid_view: "/dashboard", "mission control": "/dashboard",
+    data: "/data", database: "/data", explorer: "/data", explore: "/data",
+    models: "/models", layers: "/models", architecture: "/models",
+    analytics: "/analytics", rocket_launch: "/dashboard",
   };
 
   function linkKey(a) {
@@ -163,8 +161,83 @@
     return false;
   }
 
-  window.SP = { API, el, els, fmtNum, fmtPct, bindMetrics, replaceText, toast, waitForDemo, wireNav };
+  // ---- Active job (shared across pages via localStorage) ------------------
+  // Full-page navigation drops in-memory state, so the "current volume" the
+  // user just predicted is persisted here. Prospect / Analytics read it instead
+  // of the hardcoded demo, so they follow the uploaded volume. Falls back to the
+  // always-present demo result.
+  const JOB_KEY = "sp:activejob";
+  function getJob() { try { return localStorage.getItem(JOB_KEY) || "demo"; } catch { return "demo"; } }
+  function setJob(id) { try { if (id) localStorage.setItem(JOB_KEY, String(id)); } catch {} }
 
-  document.addEventListener("DOMContentLoaded", wireNav);
-  if (document.readyState !== "loading") wireNav();
+  /* Mount a volume selector as the first child of `host`. Options are the
+     completed jobs from /api/jobs plus the synthetic demo. Changing it persists
+     the active job and reloads so every panel rebinds to that volume. */
+  async function jobSelector(host) {
+    if (!host || el("#sp-jobsel")) return;
+    const cur = getJob();
+    let jobs = [];
+    try { jobs = (await API.get("/api/jobs")).jobs || []; } catch {}
+    const done = jobs.filter((j) => j.status === "done" && j.id !== "demo");
+    const opts = [{ id: "demo", label: "Demo · synthetic 128³" }]
+      .concat(done.map((j) => ({ id: j.id, label: `${j.filename || "volume"} · ${String(j.id).slice(0, 6)}` })));
+    if (!opts.some((o) => o.id === cur)) opts.push({ id: cur, label: `Active · ${String(cur).slice(0, 6)}` });
+
+    const wrap = document.createElement("div");
+    wrap.id = "sp-jobsel";
+    wrap.className = "flex items-center gap-2 mb-3";
+    wrap.innerHTML = `<span class="material-symbols-outlined text-[16px] text-on-surface-variant">database</span>
+      <span class="font-label-caps text-[10px] tracking-widest text-on-surface-variant">ACTIVE VOLUME</span>`;
+    const sel = document.createElement("select");
+    sel.className = "font-code-sm text-code-sm rounded px-2 py-1 border";
+    sel.style.cssText = "background:#0e1a12;color:#e6f0e8;border-color:#2b3b2f;outline:none;min-width:220px;cursor:pointer";
+    sel.innerHTML = opts.map((o) => `<option value="${o.id}">${o.label}</option>`).join("");
+    sel.value = cur;
+    sel.addEventListener("change", () => { setJob(sel.value); location.reload(); });
+    wrap.appendChild(sel);
+    host.insertBefore(wrap, host.firstChild);
+  }
+
+  // ---- Header icons, health dot, rail collapse (applies to every page) ----
+  function wireExtras() {
+    // Top-bar icon buttons: settings gear -> /settings, bell -> toast.
+    document.querySelectorAll("header button, nav button").forEach((b) => {
+      const icon = b.querySelector(".material-symbols-outlined");
+      if (!icon) return;
+      const name = icon.textContent.trim();
+      if (name === "settings" && !b.dataset.spWired) { b.dataset.spWired = "1"; b.addEventListener("click", () => (location.href = "/settings")); }
+      if (name === "notifications" && !b.dataset.spWired) { b.dataset.spWired = "1"; b.addEventListener("click", () => toast("No new notifications", "info")); }
+    });
+    // Top-bar search: Enter -> Data explorer prefiltered.
+    document.querySelectorAll('header input[type="text"], input[placeholder*="Search"]').forEach((inp) => {
+      if (inp.dataset.spWired || inp.closest("aside")) return;
+      inp.dataset.spWired = "1";
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && inp.value.trim()) location.href = "/data?q=" + encodeURIComponent(inp.value.trim()); });
+    });
+    // Rail "Collapse" control -> icon-only rail.
+    els("aside a, aside button").forEach((a) => {
+      const lab = a.querySelector(".font-label-caps");
+      if (lab && /collapse/i.test(lab.textContent) && !a.dataset.spWired) {
+        a.dataset.spWired = "1";
+        a.addEventListener("click", (e) => { e.preventDefault(); document.querySelector("aside")?.classList.toggle("sp-rail-collapsed"); });
+      }
+    });
+    if (!document.getElementById("sp-rail-css")) {
+      const s = document.createElement("style"); s.id = "sp-rail-css";
+      s.textContent = "aside.sp-rail-collapsed .font-label-caps{display:none}aside.sp-rail-collapsed{width:64px}";
+      document.head.appendChild(s);
+    }
+    // Live health dot (#sp-health present on the custom shells).
+    const h = el("#sp-health");
+    if (h) API.get("/api/health").then((d) => {
+      const ok = d.model_loaded, warm = ok && d.demo_ready;
+      h.innerHTML = `<span class="w-2 h-2 rounded-full ${warm ? "bg-primary-fixed" : "bg-tertiary-fixed-dim"}" style="box-shadow:0 0 8px currentColor"></span> ${warm ? "online" : ok ? "warming" : "loading"} · ${(d.device && d.device.device || "cpu").toUpperCase()}`;
+    }).catch(() => { h.innerHTML = `<span class="w-2 h-2 rounded-full bg-secondary"></span> offline`; });
+  }
+
+  window.SP = { API, el, els, fmtNum, fmtPct, bindMetrics, replaceText, toast, waitForDemo, wireNav, getJob, setJob, jobSelector };
+
+  function init() { wireNav(); wireExtras(); }
+  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState !== "loading") init();
 })();

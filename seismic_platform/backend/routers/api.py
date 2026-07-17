@@ -379,6 +379,30 @@ def download(job_id: str, artifact: str,
         pdf = build_summary_pdf(job_id, meta)
         return Response(pdf, media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="{job_id}_report.pdf"'})
+    if artifact in ("prospects.csv", "prospects.geojson"):
+        pros = _PROSPECT_CACHE.get(job_id) or prospect_service.compute(job_id)
+        _PROSPECT_CACHE[job_id] = pros
+        if artifact == "prospects.csv":
+            hdr = "id,type,confidence_tier,score,sealing_likelihood,mean_fault_confidence,size_voxels,dip_deg,depth_min,depth_max"
+            lines = [hdr] + [
+                f'{p["id"]},{p["type"]},{p["confidence_tier"]},{p["score"]},{p["sealing_likelihood"]},'
+                f'{p["mean_fault_confidence"]},{p["size_voxels"]},{p["dip_deg"]},'
+                f'{p["depth_range_samples"][0]},{p["depth_range_samples"][1]}'
+                for p in pros["prospects"]]
+            return Response("\n".join(lines) + f'\n# {pros["disclaimer"]}\n', media_type="text/csv",
+                            headers={"Content-Disposition": f'attachment; filename="{job_id}_prospects.csv"'})
+        # GeoJSON — map_xy are normalised [0,1] volume coords (NOT geographic);
+        # documented in the "crs" note so no false georeferencing is implied.
+        gj = {"type": "FeatureCollection",
+              "crs_note": "coordinates are normalised inline/crossline fractions [0,1], not a geographic CRS",
+              "disclaimer": pros["disclaimer"],
+              "features": [{"type": "Feature",
+                            "geometry": {"type": "Point", "coordinates": p["map_xy"]},
+                            "properties": {k: p[k] for k in ("id", "type", "confidence_tier", "score",
+                                                             "sealing_likelihood", "dip_deg", "size_voxels")}}
+                           for p in pros["prospects"]]}
+        return Response(json.dumps(gj, indent=2), media_type="application/geo+json",
+                        headers={"Content-Disposition": f'attachment; filename="{job_id}_prospects.geojson"'})
     raise HTTPException(404, f"unknown artifact '{artifact}'")
 
 

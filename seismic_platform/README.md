@@ -17,9 +17,12 @@ retired from routing but preserved in git history.)
 | Page | Route | Real content |
 |------|-------|--------------|
 | **Live Inference** | `/` | Upload (SEG-Y/NPY/NPZ) → predict → **Three.js fault cloud** (pred red, GT green, confusion) + 2D slices + result tabs + downloads + **Seismic Copilot** |
-| **Prospect Intelligence** | `/prospect` | AI-assisted trap candidates from the fault network — ranked, mapped, with sealing/dip and migration pathways (always badged *not a confirmed discovery*) |
-| **Seismic Analytics** | `/analytics` | Real GT-F1 0.815 / precision 0.739 / recall 0.942 / IoU 0.708, training curves, domain-adaptation bars, threshold sensitivity, live fault geometry |
-| **Reports** | `/reports` | Renders the project's markdown reports **and generates** Executive / Technical documents in Markdown / HTML / PDF / PPTX |
+| **Dashboard** | `/dashboard` | Mission overview — headline metrics, live system status, recent predictions, demo overlay, quick actions |
+| **Data** | `/data` | Dataset explorer — Synthetic / F3 / Penobscot cards (+ honest Thebe placeholder), upload history |
+| **Models** | `/models` | Model registry — architecture, documented metrics, threshold curve, checkpoint lineage (one real model) |
+| **Prospect Intelligence** | `/prospect` | AI-assisted trap candidates from the fault network — ranked, 2D/3D mapped, sealing/dip, pathways, CSV/GeoJSON export (always badged *not a confirmed discovery*) |
+| **Seismic Analytics** | `/analytics` | Real metrics, training curves, domain-adaptation bars, **interactive** threshold sensitivity, live fault geometry |
+| **Reports** | `/reports` | Renders the project's markdown reports (searchable) **and generates** Executive / Technical documents in Markdown / HTML / PDF / PPTX |
 | **Settings** | `/settings` | Copilot provider (OpenAI / Claude / Gemini / Offline) + key, RAG index status/rebuild, color legend, system info |
 
 The 4 OS screens are served **visually unchanged** — only a wiring `<script>` is

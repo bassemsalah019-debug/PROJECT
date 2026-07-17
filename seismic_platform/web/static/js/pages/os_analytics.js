@@ -25,19 +25,21 @@
   }
 
   async function ready() {
+    const job = window.SP.getJob();
+    await window.SP.jobSelector(el("main") || el("body"));
     const [proj, demo, doms] = await Promise.all([
       API.get("/api/statistics/project").catch(() => null),
-      API.get("/api/result/demo").catch(() => null),
+      API.get(`/api/result/${job}`).catch(() => null),
       API.get("/api/statistics/domain-adaptation").catch(() => null),
     ]);
 
     // --- Metric cards ---
     const tm = (proj && proj.test_metrics) || {};
     const gtf1 = demo && demo.stats && demo.stats.ground_truth_f1;
-    setMetric(/ground-truth f1/i, gtf1 != null ? gtf1.toFixed(3) : (tm.F1 != null ? tm.F1.toFixed(3) : "—"), "live demo vs synthetic GT");
-    setMetric(/precision/i, tm.Precision != null ? tm.Precision.toFixed(3) : "—");
-    setMetric(/recall/i, tm.Recall != null ? tm.Recall.toFixed(3) : "—");
-    setMetric(/iou/i, tm.IoU != null ? tm.IoU.toFixed(3) : "—");
+    setMetric(/ground-truth f1/i, gtf1 != null ? gtf1.toFixed(3) : (tm.F1 != null ? tm.F1.toFixed(3) : "—"), gtf1 != null ? "active volume vs GT" : "synthetic test · thr 0.5");
+    setMetric(/precision/i, tm.Precision != null ? tm.Precision.toFixed(3) : "—", "synthetic test · thr 0.5");
+    setMetric(/recall/i, tm.Recall != null ? tm.Recall.toFixed(3) : "—", "synthetic test · thr 0.5");
+    setMetric(/iou/i, tm.IoU != null ? tm.IoU.toFixed(3) : "—", "synthetic test mean");
 
     // --- Model performance: real training curves figure ---
     if (proj && proj.figures && proj.figures.training_curves) {
@@ -69,23 +71,43 @@
       if (warn) warn.innerHTML = `<span class="material-symbols-outlined text-[16px]">info</span> Trained synthetic-only, applied zero-shot to real surveys. Real-data quality is measured by structural coherence (F3 93.7%, Penobscot 98.7%), not a labeled F1.`;
     }
 
-    // --- Threshold sensitivity: real val F1 curve ---
+    // --- Threshold sensitivity: real val F1 curve + interactive slider (B7) ---
     if (proj && proj.threshold_study) {
       const tPanel = els("h3").find((h) => /threshold sensitivity/i.test(h.textContent))?.closest(".glass-panel");
       const svg = tPanel && tPanel.querySelector("svg");
-      svgCurve(svg, proj.threshold_study.points, "#00e676");
+      const pts = proj.threshold_study.points;
+      svgCurve(svg, pts, "#00e676");
       const bt = proj.threshold_study.best_threshold;
-      if (tPanel && bt != null) {
-        const valSpan = tPanel.querySelector(".text-primary");
-        if (valSpan) valSpan.textContent = bt.toFixed(2);
-        const rng = tPanel.querySelector('input[type="range"]');
-        if (rng) rng.value = Math.round(bt * 100);
-      }
+      const valSpan = tPanel && tPanel.querySelector(".text-primary");
+      const rng = tPanel && tPanel.querySelector('input[type="range"]');
+      const f1At = (thr) => {
+        // nearest-point F1 for a given threshold in [0.05, 0.95]
+        let best = pts[0];
+        for (const p of pts) if (Math.abs(p.threshold - thr) < Math.abs(best.threshold - thr)) best = p;
+        return best;
+      };
+      const marker = () => {
+        // add/update a draggable marker dot + label on the curve
+        if (!svg) return;
+        const thr = rng ? +rng.value / 100 : (bt || 0.5);
+        const p = f1At(thr);
+        const f1 = pts.map((x) => x.f1), lo = Math.min(...f1) - 0.02, hi = Math.max(...f1) + 0.01;
+        const x = (thr - pts[0].threshold) / (pts[pts.length - 1].threshold - pts[0].threshold) * 100;
+        const y = 100 - (p.f1 - lo) / (hi - lo) * 95;
+        let m = svg.querySelector(".sp-marker");
+        if (!m) { svg.insertAdjacentHTML("beforeend", `<circle class="sp-marker" r="2" fill="#75ff9e"/><line class="sp-mline" stroke="#00e676" stroke-width="0.4" stroke-dasharray="1 1"/>`); m = svg.querySelector(".sp-marker"); }
+        m.setAttribute("cx", x.toFixed(1)); m.setAttribute("cy", y.toFixed(1));
+        const ln = svg.querySelector(".sp-mline"); ln.setAttribute("x1", x.toFixed(1)); ln.setAttribute("x2", x.toFixed(1)); ln.setAttribute("y1", y.toFixed(1)); ln.setAttribute("y2", 100);
+        if (valSpan) valSpan.textContent = `${thr.toFixed(2)} → F1 ${p.f1.toFixed(3)}`;
+      };
+      if (rng && bt != null) rng.value = Math.round(bt * 100);
+      if (rng) rng.addEventListener("input", marker);
+      marker();
     }
 
     // --- Geological Feature Extraction: real fault geometry from demo ---
     try {
-      const fs = await API.get("/api/faultstats/demo");
+      const fs = await API.get(`/api/faultstats/${job}`);
       const s = fs.summary;
       setFeature(/fault density/i, `${s.fault_fraction_pct.toFixed(2)}`, "% of volume");
       setFeature(/strike ?\/ ?dip/i, `${Math.round(s.mean_strike_deg)}° / ${Math.round(s.mean_dip_deg)}°`, null);

@@ -1,0 +1,7 @@
+# Streamlit Community Cloud installs dependencies from the requirements.txt that
+# sits next to the entrypoint (this file, alongside main.py). Pull in the app's
+# full dependency set, which lives one directory up.
+#
+# NOTE: the repo-root requirements.txt is the ML *training/core* environment
+# (pyvista, tensorboard, ...) and is intentionally NOT what the hosted app uses.
+-r ../requirements.txt

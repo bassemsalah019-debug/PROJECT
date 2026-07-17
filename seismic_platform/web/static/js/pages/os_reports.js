@@ -61,10 +61,20 @@
           btn.classList.add("bg-surface-container-high", "border-primary-fixed/30"); btn.classList.remove("bg-surface"); active = btn;
           render(rp.id, rp.title);
         });
+        btn.dataset.title = (rp.title + " " + rp.category).toLowerCase();
         listWrap.appendChild(btn);
         if (i === 0) btn.click();
       });
     }
+
+    // B5: reports sidebar search filters the list client-side.
+    const search = el('aside input[type="text"], input[placeholder*="Search reports"]');
+    if (search) search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      listWrap.querySelectorAll("button").forEach((b) => {
+        b.style.display = !q || (b.dataset.title || "").includes(q) ? "" : "none";
+      });
+    });
 
     // action bar: Export -> technical PDF
     els("button[title]").forEach((b) => {

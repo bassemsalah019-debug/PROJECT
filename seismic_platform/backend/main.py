@@ -41,7 +41,12 @@ STITCH_PAGES: dict[str, tuple[str, str]] = {
     "/analytics": ("seismic_analytics_dashboard", "os_analytics"),
     "/reports": ("geological_report_viewer", "os_reports"),
 }
-CUSTOM_PAGES = {"/settings": "os_settings"}
+CUSTOM_PAGES = {
+    "/settings": "os_settings",
+    "/dashboard": "os_dashboard",
+    "/data": "os_data",
+    "/models": "os_models",
+}
 
 _CACHE: dict[str, str] = {}
 

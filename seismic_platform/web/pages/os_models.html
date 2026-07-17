@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Models | Aether Seismic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/static/js/tailwind-theme-os.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/theme-os.css" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface h-screen w-screen overflow-hidden flex flex-col antialiased">
+<header class="flex justify-between items-center w-full px-grid-margin py-unit h-16 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 flex-shrink-0 z-50">
+<div class="flex items-center gap-8">
+<div class="font-display-xl text-headline-md font-bold tracking-tighter text-primary-fixed">AETHER SEISMIC</div>
+<nav class="hidden md:flex gap-6 items-center h-full">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed transition-colors flex items-center gap-2 text-body-md" href="#"><span class="material-symbols-outlined text-[18px]">explore</span> Explorer</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed transition-colors flex items-center gap-2 text-body-md" href="#"><span class="material-symbols-outlined text-[18px]">precision_manufacturing</span> Inference</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<span id="sp-health" class="flex items-center gap-2 text-code-sm font-code-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-outline"></span> checking…</span>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-body-md border border-primary-fixed/30">AS</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<aside class="flex flex-col items-center py-component-gap bg-surface-container-low/60 backdrop-blur-2xl w-[100px] border-r border-outline-variant/20 flex-shrink-0 z-40 justify-between">
+<div class="flex flex-col gap-2 w-full px-2">
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">grid_view</span><span class="font-label-caps text-label-caps">Dashboard</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">database</span><span class="font-label-caps text-label-caps">Data</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl bg-primary-container/20 text-primary-fixed border-l-4 border-primary" href="#"><span class="material-symbols-outlined text-[24px] fill-icon">layers</span><span class="font-label-caps text-label-caps">Models</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">precision_manufacturing</span><span class="font-label-caps text-label-caps">Inference</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">insights</span><span class="font-label-caps text-label-caps">Prospecting</span></a>
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">description</span><span class="font-label-caps text-label-caps">Reports</span></a>
+</div>
+<div class="flex flex-col gap-2 w-full px-2">
+<a class="flex flex-col items-center justify-center gap-1 w-full aspect-square rounded-xl text-on-surface-variant/70 hover:bg-surface-container-high hover:text-on-surface transition-colors" href="#"><span class="material-symbols-outlined text-[24px]">settings</span><span class="font-label-caps text-label-caps">Settings</span></a>
+</div>
+</aside>
+<main class="flex-1 overflow-y-auto p-grid-margin scrollbar-hide">
+<div class="max-w-6xl mx-auto flex flex-col gap-component-gap">
+<div class="border-b border-outline-variant/30 pb-4">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Model Registry</h1>
+<p class="text-on-surface-variant text-sm mt-1">The production fault-detection model and its documented performance.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-component-gap">
+<section class="glass-panel rounded-xl p-container-padding lg:col-span-2 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div><h2 class="font-headline-md text-[20px] text-on-surface font-semibold">3D U-Net · FaultSeg3D</h2>
+<p class="text-code-sm text-on-surface-variant mt-1">Production · inference-only</p></div>
+<span class="text-[10px] font-label-caps px-2 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary-fixed self-start">ACTIVE</span>
+</div>
+<div id="model-arch" class="grid grid-cols-2 md:grid-cols-3 gap-3 font-code-sm text-code-sm"></div>
+<div class="border-t border-outline-variant/20 pt-3">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-2">DOCUMENTED METRICS</h3>
+<div id="model-metrics" class="overflow-x-auto"></div>
+</div>
+<p id="model-lineage" class="text-xs text-on-surface-variant/70 border-l-2 border-primary-fixed/40 pl-3"></p>
+</section>
+<section class="glass-panel rounded-xl p-container-padding flex flex-col gap-3">
+<h2 class="font-headline-md text-[16px] text-on-surface font-semibold">F1 vs Threshold</h2>
+<svg id="model-threshold" class="w-full" height="200" viewbox="0 0 100 100" preserveAspectRatio="none"></svg>
+<div class="flex justify-between text-mono-data font-code-sm text-on-surface-variant/50"><span>0.05</span><span id="model-best"></span><span>0.95</span></div>
+<div class="border-t border-outline-variant/20 pt-3">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-2">CHECKPOINTS</h3>
+<div id="model-checkpoints" class="flex flex-col gap-2 font-code-sm text-code-sm"></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</body></html>

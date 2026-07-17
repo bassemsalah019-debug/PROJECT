@@ -1,0 +1,13 @@
+# Project-level Streamlit config (read from the repo root by Streamlit Cloud).
+# The app builds its own "Subsurface Command" CSS theme in seismicfaultnet/app/theme.py,
+# so only server/browser defaults are set here.
+[server]
+headless = true
+enableXsrfProtection = true
+maxUploadSize = 800
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"

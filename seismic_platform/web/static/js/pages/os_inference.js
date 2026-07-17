@@ -143,8 +143,11 @@
   }
 
   // ---------------- load a result ----------------
-  async function loadResult(jobId) {
+  async function loadResult(jobId, makeActive = false) {
     STATE.jobId = jobId;
+    // Persist as the shared "active volume" so Prospect / Analytics follow it.
+    // Skipped on the page's warm-up auto-load so it never clobbers a real job.
+    if (makeActive) window.SP.setJob(jobId);
     const r = await API.get(`/api/result/${jobId}`);
     STATE.shape = r.shape; STATE.hasGt = r.has_gt;
     STATE.index = Math.floor(r.shape[0] / 2); STATE.plane = "inline";
@@ -154,33 +157,35 @@
     const gt = r.stats && r.stats.ground_truth_f1;
     const f1card = els(".glass-panel").find((c) => /GROUND-TRUTH F1/i.test(c.textContent));
     if (f1card) { const v = f1card.querySelector(".font-display-xl") || f1card.querySelector('[class*="text-["]'); if (v) v.textContent = gt != null ? gt.toFixed(3) : "N/A"; }
-    wireProductFiles(jobId);
+    wireProductFiles();
     updateSlice();
     try { await Viewer.load(jobId, r.has_gt); } catch (e) { toast("3D unavailable: " + e.message, "error"); }
     toast(`Loaded ${r.is_demo ? "demo" : "prediction"} · ${r.shape.join("×")}`, "success");
     window.dispatchEvent(new CustomEvent("os:result", { detail: { jobId, result: r } }));
   }
 
-  function wireProductFiles(jobId) {
+  function wireProductFiles() {
     const map = { "probability.npy": "prob.npy", "mask.npy": "mask.npy", "overlay.png": "overlay.png", "stats.json": "stats.json" };
     els(".glass-panel span").forEach((s) => {
       const key = s.textContent.trim().toLowerCase();
-      if (map[key]) {
-        const row = s.closest(".flex.items-center.justify-between");
-        if (row && !row.dataset.wired) {
-          row.dataset.wired = "1"; row.style.cursor = "pointer";
-          const url = `/api/download/${jobId}/${map[key]}` + (key === "overlay.png"
-            ? `?plane=${STATE.plane}&index=${STATE.index}&threshold=${STATE.threshold}&opacity=${STATE.opacity}` : "");
-          row.addEventListener("click", () => window.open(url, "_blank"));
-        }
-      }
+      if (!map[key]) return;
+      const row = s.closest(".flex.items-center.justify-between");
+      if (!row || row.dataset.wired) return;
+      row.dataset.wired = "1"; row.style.cursor = "pointer";
+      // Build the URL at click time so it always reflects the live threshold/plane.
+      row.addEventListener("click", () => {
+        if (!STATE.jobId) { toast("Run or load a prediction first", "info"); return; }
+        const q = key === "overlay.png"
+          ? `?plane=${STATE.plane}&index=${STATE.index}&threshold=${STATE.threshold}&opacity=${STATE.opacity}` : "";
+        window.open(`/api/download/${STATE.jobId}/${map[key]}${q}`, "_blank");
+      });
     });
   }
 
   // ---------------- upload / predict / demo ----------------
   function wireControls() {
     SLIDERS.threshold = bindSlider(/PROBABILITY THRESHOLD/i, { min: 5, max: 95, value: 50,
-      fmt: (v) => (v / 100).toFixed(2), onChange: (v) => { STATE.threshold = v / 100; Viewer.rebuild(); updateSlice(); if (STATE.jobId) wireProductFiles(STATE.jobId); } });
+      fmt: (v) => (v / 100).toFixed(2), onChange: (v) => { STATE.threshold = v / 100; Viewer.rebuild(); updateSlice(); } });
     SLIDERS.inline = bindSlider(/^INLINE$/i, { min: 0, max: 127, value: 64, fmt: (v) => v,
       onChange: (v) => { STATE.plane = "inline"; STATE.index = v; updateSlice(); } });
     SLIDERS.crossline = bindSlider(/^CROSSLINE$/i, { min: 0, max: 127, value: 32, fmt: (v) => v,
@@ -202,12 +207,12 @@
     }
     const runBtn = els("button").find((b) => /RUN PREDICTION/i.test(b.textContent));
     const demoBtn = els("button").find((b) => /DEMO MODE/i.test(b.textContent));
-    if (demoBtn) demoBtn.addEventListener("click", () => loadResult("demo"));
+    if (demoBtn) demoBtn.addEventListener("click", () => loadResult("demo", true));
     if (runBtn) runBtn.addEventListener("click", async () => {
       if (!STATE.uploadId) { toast("Upload a volume first", "info"); return; }
-      setStatus("Queued…");
+      setRunEnabled(false); setStatus("Queued…");
       try { const { job_id } = await API.postForm("/api/predict", { upload_id: STATE.uploadId, threshold: STATE.threshold }); streamJob(job_id); }
-      catch (e) { toast(e.message, "error"); }
+      catch (e) { setRunEnabled(true); setStatus("Predict failed"); toast(e.message, "error"); }
     });
     els("button[title]").forEach((b) => {
       const t = b.getAttribute("title");
@@ -223,8 +228,11 @@
     try {
       const up = await API.upload(file, () => {});
       STATE.uploadId = up.upload_id;
-      const info = els(".glass-panel .font-semibold").find((s) => s.textContent.trim().endsWith(".npy") || /100\.npy/.test(s.textContent));
+      // Match any uploaded format on first use, then keep a stable id (B3).
+      const info = el("#sp-fileinfo") ||
+        els(".glass-panel .font-semibold").find((s) => /\.(npy|npz|segy|sgy|dat)$/i.test(s.textContent.trim()));
       if (info) {
+        info.id = "sp-fileinfo";
         info.textContent = up.filename;
         const lines = info.parentElement.querySelectorAll(".font-code-sm");
         if (lines[0]) lines[0].textContent = `Shape ${up.metadata.shape.join("×")} · ${up.metadata.dtype}`;
@@ -241,10 +249,19 @@
     es.onmessage = (e) => {
       const d = JSON.parse(e.data);
       setStatus(d.message || d.status);
-      if (d.status === "done") { es.close(); loadResult(jobId); }
-      if (d.status === "error") { es.close(); toast(d.message, "error"); }
+      if (d.status === "done") { es.close(); setRunEnabled(true); loadResult(jobId, true); }
+      if (d.status === "error") { es.close(); setRunEnabled(true); setStatus("Error: " + (d.message || "failed")); toast(d.message || "Inference failed", "error"); }
     };
-    es.onerror = () => es.close();
+    es.onerror = () => { es.close(); setRunEnabled(true); setStatus("Connection lost"); toast("Progress stream closed — check job status", "error"); };
+  }
+
+  // B11: gate the RUN/DEMO buttons on the model being warm.
+  function setRunEnabled(on) {
+    els("button").forEach((b) => {
+      if (/RUN PREDICTION|DEMO MODE/i.test(b.textContent)) {
+        b.disabled = !on; b.style.opacity = on ? "1" : "0.5"; b.style.cursor = on ? "" : "not-allowed";
+      }
+    });
   }
 
   function setStatus(t) {
@@ -322,8 +339,12 @@
       const chip = els(".text-primary-fixed").find((s) => /voxels/i.test(s.textContent));
       if (chip) chip.id = "os-voxelcount";
     }
-    await window.SP.waitForDemo(90000);
-    loadResult("demo").catch(() => setStatus("Demo not ready"));
+    // B11: keep RUN/DEMO disabled while the model warms up.
+    setRunEnabled(false); setStatus("Warming up model…");
+    const ok = await window.SP.waitForDemo(90000);
+    setRunEnabled(true);
+    if (ok) loadResult("demo").catch(() => setStatus("Demo not ready"));
+    else setStatus("Model still loading — try again shortly");
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ready) : ready();
 })();
