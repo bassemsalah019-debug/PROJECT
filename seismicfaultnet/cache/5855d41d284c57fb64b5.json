@@ -1,0 +1,20 @@
+{
+  "label": "example 0.npy",
+  "region": [
+    0,
+    128,
+    0,
+    128,
+    0,
+    128
+  ],
+  "shape": [
+    128,
+    128,
+    128
+  ],
+  "runtime_s": 0.69,
+  "device": "cpu",
+  "vram_peak_mb": null,
+  "rung": "batch 4 (cpu)"
+}

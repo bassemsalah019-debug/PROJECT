@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Domain Adaptation — SeismicDetect AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="/static/js/tailwind-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/theme.css" rel="stylesheet"/>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+<nav class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-container-margin py-4 bg-surface/40 backdrop-blur-xl border-b border-white/12 shadow-2xl">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-bold tracking-tighter text-primary-fixed-dim">AETHER SEISMIC</span>
+<div class="flex gap-6">
+<a class="text-on-surface-variant/60 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Explorer</a>
+<a class="text-on-surface-variant/60 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Architecture</a>
+<a class="text-on-surface-variant/60 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Mission Control</a>
+<a class="text-on-surface-variant/60 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Inference</a>
+</div>
+</div>
+</nav>
+<nav class="fixed left-0 top-0 h-full z-40 flex flex-col pt-24 pb-8 bg-surface-container-lowest/40 backdrop-blur-3xl border-r border-white/12 w-20 hover:w-64 transition-all duration-500 overflow-hidden group">
+<div class="flex-1 flex flex-col gap-2 px-2">
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">dashboard</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Mission Control</span></a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">database</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Datasets</span></a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">layers</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Model Forge</span></a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">biotech</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Inference</span></a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">insights</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Results</span></a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">description</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">Reports</span></a>
+</div>
+<div class="mt-auto flex flex-col gap-2 px-2 border-t border-white/5 pt-4">
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/40 hover:bg-white/5 hover:text-white" href="#"><span class="material-symbols-outlined">analytics</span><span class="text-label-caps font-label-caps opacity-0 group-hover:opacity-100 whitespace-nowrap">System Health</span></a>
+</div>
+</nav>
+<main class="md:ml-20 pt-24 pb-24 px-container-margin max-w-7xl mx-auto">
+<header class="mb-8 border-b border-white/10 pb-6">
+<h1 class="text-display-lg font-display-lg text-primary-fixed-dim tracking-tight mb-2">Domain Adaptation</h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-3xl">Bridging the synthetic→real gap. The model is trained <b>only</b> on synthetic FaultSeg3D and applied <b>zero-shot</b> to real surveys; adaptation is achieved by matching the input normalization (global → per-patch z-score / AdaBN), not by fine-tuning on labels.</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-gutter" id="domain-variants"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<section class="glass-panel rounded-xl p-panel-padding lg:col-span-7">
+<h2 class="text-headline-md font-headline-md text-on-surface mb-4">Input-Type Generalization (coherent fraction)</h2>
+<div id="domain-inputs" class="flex flex-col gap-4"></div>
+</section>
+<section class="glass-panel rounded-xl p-panel-padding lg:col-span-5">
+<h2 class="text-headline-md font-headline-md text-on-surface mb-4">F1 vs Threshold (validation)</h2>
+<svg id="domain-threshold" class="w-full" height="220" viewbox="0 0 100 100" preserveaspectratio="none"></svg>
+<div class="flex justify-between text-mono-data font-mono-data text-on-surface-variant/50 mt-1"><span>0.05</span><span id="domain-best"></span><span>0.95</span></div>
+</section>
+<section class="lg:col-span-12">
+<h2 class="text-headline-md font-headline-md text-on-surface mb-4 mt-2">Evidence Figures</h2>
+<div id="domain-figures" class="grid grid-cols-1 md:grid-cols-2 gap-gutter"></div>
+</section>
+</div>
+</main>
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-center items-center gap-gutter px-container-margin py-4 bg-transparent pointer-events-none">
+<div class="pointer-events-auto flex gap-6">
+<a class="text-on-surface-variant/50 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Next Phase</a>
+<a class="text-on-surface-variant/50 hover:text-primary-fixed-dim text-label-caps font-label-caps" href="#">Previous Phase</a>
+</div>
+</footer>
+</body></html>

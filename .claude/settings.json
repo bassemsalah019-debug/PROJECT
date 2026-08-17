@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(HF_TOKEN=\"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\" MIMO_KEY=\"sk-s24hp02nrbsy6997jg92q2oq2vv1867budbeh0f3tkba804e\" ./seismicfaultnet/.venv/Scripts/python.exe seismic_platform/deploy_hf.py)",
+      "Bash(../seismicfaultnet/.venv/Scripts/python.exe -m compileall -q backend/services/model_service.py deploy_hf.py)",
+      "Bash(HF_TOKEN=\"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\" MIMO_KEY=\"sk-s24hp02nrbsy6997jg92q2oq2vv1867budbeh0f3tkba804e\" HF_SPACE=\"hazemaaa/seismicfaultnet\" SKIP_WEIGHTS=1 ./seismicfaultnet/.venv/Scripts/python.exe seismic_platform/deploy_hf.py)",
+      "Bash(HF_HUB_DISABLE_XET=1 HF_TOKEN=\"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\" MIMO_KEY=\"sk-s24hp02nrbsy6997jg92q2oq2vv1867budbeh0f3tkba804e\" HF_SPACE=\"hazemaaa/seismicfaultnet\" SKIP_WEIGHTS=1 ./seismicfaultnet/.venv/Scripts/python.exe seismic_platform/deploy_hf.py)",
+      "Bash(HF_TOKEN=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 ./seismicfaultnet/.venv/Scripts/python.exe -c ' *)",
+      "Bash(gh auth *)"
+    ]
+  }
+}
